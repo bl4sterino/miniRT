@@ -6,7 +6,7 @@
 #    By: pberne <pberne@student.42.fr>              +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/11/30 11:15:39 by pberne            #+#    #+#              #
-#    Updated: 2026/04/19 23:03:20 by pberne           ###   ########.fr        #
+#    Updated: 2026/07/16 21:45:31 by pberne           ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -17,7 +17,7 @@ LIBIO_PREFIX = libobj/libio
 CC = cc
 CFLAGS = -g3 -Ofast -Wall -Wextra -Werror
  #DFLAGS = -Ofast -Wall -Wextra -Werror 
-DFLAGS = -g3 -Ofast -Wall -Wextra -Werror 
+DFLAGS = -g3 -Wall -Wextra -Werror 
 RTFLAGS = -lXext -lX11 -lm -L$(LIBOBJ_PREFIX) -lobj -L$(LIBIO_PREFIX) -lio -L$(LIBMEM_PREFIX) -lmem
 
 LIBFT_DIR = _libft
