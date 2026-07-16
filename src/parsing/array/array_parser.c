@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 08:36:39 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/19 23:33:20 by pberne           ###   ########.fr       */
+/*   Updated: 2026/07/16 20:13:57 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,11 +14,10 @@
 #include <stdlib.h>
 #include <sys/stat.h>
 
-
 t_io_res	ft_add_parsed_object(t_rt_parser_iter *self, t_parsed_object *o)
 {
-	size_t new_cap;
-	t_parsed_object *new;
+	size_t			new_cap;
+	t_parsed_object	*new;
 
 	if (self->objects_len == self->objects_cap)
 	{
@@ -68,18 +67,16 @@ void	ft_array_parser(t_data *d, char *filepath)
 {
 	int					fd;
 	t_rt_parser_iter	i;
-	t_io_res r;
-	t_parsed_object o;
+	t_io_res			r;
+	t_parsed_object		o;
 
 	(void)d;
 	fd = open(filepath, O_RDONLY);
 	if (fd < 0)
 		ft_fatal_rt(filepath, fd, NULL);
-
 	r = rt_parser_iter_new(&i, fd);
 	if (r != IO_RES_OK)
 		ft_fatal_rt(filepath, fd, &i);
-	
 	while (1)
 	{
 		r = ft_rt_iter_next(&i, &o);
@@ -92,5 +89,3 @@ void	ft_array_parser(t_data *d, char *filepath)
 	ft_rt_parser_iter_drop(&i);
 	close(fd);
 }
-
-

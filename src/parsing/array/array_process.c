@@ -6,14 +6,30 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/19 18:44:58 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/19 23:40:43 by pberne           ###   ########.fr       */
+/*   Updated: 2026/07/16 21:15:25 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "rt.h"
 
-t_io_res ft_parse_a(t_rbuf *rbuf, t_parsed_object *o)
+t_io_res	ft_consume_line(t_rbuf *rbuf)
 {
+	uint8_t		c;
+	t_io_res	r;
+
+	while (1)
+	{
+		r = rbuf_read_byte(rbuf, &c);
+		if (r != IO_RES_OK)
+			return (r);
+		if (c == '\n')
+			return (IO_RES_OK);
+	}
+}
+
+t_io_res	ft_parse_a(t_rbuf *rbuf, t_parsed_object *o)
+{
+	(void)rbuf;
 	o->type = object_type_ambient_light;
 	return (IO_RES_OK);
 }
@@ -44,20 +60,31 @@ t_io_res	ft_parse_object(uint8_t *t, t_rbuf *rbuf, t_parsed_object *o)
 		o->type = object_type_skybox;
 	else if (t[0] == 'o' && t[1] == 'b' && t[2] == 'j' && ft_isspace(t[3]))
 		o->type = object_type_wavefront;
+	else
+		return (IO_RES_ERR);
+	return (IO_RES_OK);
 }
 
-t_io_res	ft_parse_line(t_rbuf *rbuf, t_parsed_object *o)
+t_io_res	ft_parse_line_rbuf(t_rbuf *rbuf, t_parsed_object *o)
 {
 	t_io_res	r;
 	uint8_t		t[4];
 	size_t		i;
 
-	i = 0;
+	i = 1;
+	while (1)
+	{
+		r = rbuf_read_byte(rbuf, &t[0]);
+		if (r != IO_RES_OK)
+			return (r);
+		if (!ft_isspace(t[0]) && t[0] != '\n')
+			break ;
+	}
 	while (i < 4)
 	{
 		r = rbuf_read_byte(rbuf, &t[i]);
 		if (r != IO_RES_OK || t[i] == 0 || t[i] == '\n')
-			return (IO_RES_ERR);
+			return (r);
 		if (t[i] == ' ' || t[i] == '\t')
 			break ;
 		i++;
@@ -69,6 +96,11 @@ t_io_res	ft_parse_line(t_rbuf *rbuf, t_parsed_object *o)
 
 t_io_res	ft_rt_iter_next(t_rt_parser_iter *self, t_parsed_object *o)
 {
-	ft_parse_line(&self->rbuf, o);
-	return (IO_RES_OK);
+	t_io_res	r;
+
+	r = ft_parse_line_rbuf(&self->rbuf, o);
+	if (r != IO_RES_OK)
+		return (r);
+	r = ft_consume_line(&self->rbuf);
+	return (r);
 }
