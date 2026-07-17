@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/19 18:44:58 by pberne            #+#    #+#             */
-/*   Updated: 2026/07/17 11:48:00 by pberne           ###   ########.fr       */
+/*   Updated: 2026/07/17 16:26:04 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,11 +22,13 @@ t_io_res	ft_parse_a(t_rbuf *rbuf, t_parsed_object *o)
 t_io_res	ft_parse_c(t_rbuf *rbuf, t_parsed_object *o)
 {
 	float	test;
+	char	*teststr;
 
 	test = 0;
+	ft_parse_str(&teststr, rbuf);
+	ft_skip_space(rbuf);
 	ft_parse_float(&test, rbuf);
 	o->type = object_type_camera;
-	ft_printf("%f", test);
 	return (IO_RES_OK);
 }
 

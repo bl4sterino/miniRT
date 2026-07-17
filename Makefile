@@ -6,7 +6,7 @@
 #    By: pberne <pberne@student.42.fr>              +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/11/30 11:15:39 by pberne            #+#    #+#              #
-#    Updated: 2026/07/17 15:26:39 by pberne           ###   ########.fr        #
+#    Updated: 2026/07/17 16:31:30 by pberne           ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -72,6 +72,7 @@ FILES = main_utils \
 		parsing/array/array_parser \
 		parsing/array/array_process \
 		parsing/array/int_float_parsers \
+		parsing/array/string_parsers \
 		parsing/array/skip_parsers \
 		parsing/parsing_data_dict \
 		parsing/parsing_scene \
