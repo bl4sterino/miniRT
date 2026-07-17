@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 15:31:29 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/19 23:25:10 by pberne           ###   ########.fr       */
+/*   Updated: 2026/07/17 15:25:05 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -333,11 +333,18 @@ typedef struct s_rt_parser_iter
 
 /// METHODS
 
+// Array parser
+t_io_res				ft_parse_int(int *d, t_rbuf *rbuf);
+t_io_res				ft_parse_float(float *f, t_rbuf *rbuf);
+t_io_res				ft_consume_line(t_rbuf *rbuf);
+
 void					ft_array_parser(t_data *d, char *filepath);
 void					ft_add_object(t_rt_parser_iter *data,
 							t_parsed_object object);
 t_io_res				ft_rt_iter_next(t_rt_parser_iter *self,
 							t_parsed_object *o);
+
+// old parser
 
 t_scene					*ft_parse_map(t_data *d, char *filename);
 t_dict					*ft_setup_parsing_dict(t_dict *dict, int malloc_id);

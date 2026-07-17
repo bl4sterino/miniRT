@@ -6,110 +6,11 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/19 18:44:58 by pberne            #+#    #+#             */
-/*   Updated: 2026/07/16 22:12:08 by pberne           ###   ########.fr       */
+/*   Updated: 2026/07/17 11:48:00 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "rt.h"
-
-t_io_res	ft_parse_int(int *d, t_rbuf *rbuf)
-{
-	int			i;
-	t_io_res	r;
-	uint8_t		b;
-	int			sign;
-
-	sign = 1;
-	i = 0;
-	r = rbuf_peek_byte(rbuf, &b);
-	if (r != IO_RES_OK)
-		return (r);
-	if (b == '-')
-	{
-		rbuf_consume(rbuf, 1);
-		sign = -sign;
-	}
-	while (1)
-	{
-		r = rbuf_peek_byte(rbuf, &b);
-		if (r != IO_RES_OK)
-			return (r);
-		if (b < '0' || b > '9')
-			break ;
-		i = i * 10 + b - '0';
-		rbuf_consume(rbuf, 1);
-	}
-	*d = i * sign;
-	return (IO_RES_OK);
-}
-
-t_io_res	ft_parse_float_frac(float *d, t_rbuf *rbuf)
-{
-	float		f;
-	t_io_res	r;
-	uint8_t		b;
-	int			frac_count;
-
-	frac_count = 0;
-	f = 0.0f;
-	while (1)
-	{
-		r = rbuf_peek_byte(rbuf, &b);
-		if (r != IO_RES_OK)
-			return (r);
-		if (b < '0' || b > '9')
-			break ;
-		f = f * 10 + b - '0';
-		frac_count++;
-		rbuf_consume(rbuf, 1);
-	}
-	while (frac_count)
-	{
-		f /= 10.0f;
-		frac_count--;
-	}
-	*d = f;
-	return (IO_RES_OK);
-}
-
-t_io_res	ft_parse_float(float *f, t_rbuf *rbuf)
-{
-	int			decimal;
-	float		frac;
-	uint8_t		b;
-	t_io_res	r;
-
-	decimal = 0;
-	frac = 0.0f;
-	ft_parse_int(&decimal, rbuf);
-	r = rbuf_peek_byte(rbuf, &b);
-	if (r != IO_RES_OK)
-		return (r);
-	if (b == '.')
-	{
-		rbuf_consume(rbuf, 1);
-		r = ft_parse_float_frac(&frac, rbuf);
-		if (r != IO_RES_OK)
-			return (r);
-	}
-	*f = decimal + (frac * ft_sign(decimal));
-	return (IO_RES_OK);
-}
-
-t_io_res	ft_consume_line(t_rbuf *rbuf)
-{
-	uint8_t		c;
-	t_io_res	r;
-
-	while (1)
-	{
-		r = rbuf_read_byte(rbuf, &c);
-		if (r != IO_RES_OK)
-			return (r);
-		if (c == '\n')
-			return (IO_RES_OK);
-	}
-}
 
 t_io_res	ft_parse_a(t_rbuf *rbuf, t_parsed_object *o)
 {

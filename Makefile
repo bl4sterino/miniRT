@@ -6,7 +6,7 @@
 #    By: pberne <pberne@student.42.fr>              +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/11/30 11:15:39 by pberne            #+#    #+#              #
-#    Updated: 2026/07/16 21:45:31 by pberne           ###   ########.fr        #
+#    Updated: 2026/07/17 15:26:39 by pberne           ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -71,6 +71,8 @@ FILES = main_utils \
 		monitoring/clock_2 \
 		parsing/array/array_parser \
 		parsing/array/array_process \
+		parsing/array/int_float_parsers \
+		parsing/array/skip_parsers \
 		parsing/parsing_data_dict \
 		parsing/parsing_scene \
 		parsing/parsing_scene_allocator \
