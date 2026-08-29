@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 12:08:33 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/09 19:19:45 by pberne           ###   ########.fr       */
+/*   Updated: 2026/08/28 22:20:37 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,6 +71,13 @@ void	ft_move_object(t_v3f movement, t_object *object, t_data *d,
 		object->object.as_cylinder
 			= ft_get_processed_cylinder(object->object.as_cylinder);
 		object->bounds = ft_get_cylinder_bounds(object->object.as_cylinder);
+	}
+	else if (object->type == object_type_cone)
+	{
+		object->object.as_cone.position = ft_v3f_add(
+				object->object.as_cone.position, movement);
+		object->object.as_cone = ft_get_processed_cone(object->object.as_cone);
+		object->bounds = ft_get_cone_bounds(object->object.as_cone);
 	}
 	else
 	{

@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/28 20:18:09 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/02 17:15:28 by pberne           ###   ########.fr       */
+/*   Updated: 2026/08/28 22:20:34 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 # define COLLISIONS_H
 
 # include "collision_bounds.h"
+# include "collision_cone.h"
 # include "collision_cylinder.h"
 # include "collision_plane.h"
 # include "collision_quad.h"
@@ -34,6 +35,8 @@ static inline void	ft_check_objects_collisions(t_ray ray, int object_index,
 		dist = ft_sphere_collision(ray, obj->object.as_sphere);
 	else if (obj->type == object_type_cylinder)
 		dist = ft_cylinder_collision(ray, obj->object.as_cylinder);
+	else if (obj->type == object_type_cone)
+		dist = ft_cone_collision(ray, obj->object.as_cone);
 	else if (obj->type == object_type_triangle)
 		dist = ft_triangle_collision(ray, obj->object.as_triangle);
 	else if (obj->type == object_type_ellipsoid)
@@ -55,7 +58,7 @@ static inline float	ft_get_object_distance(t_ray ray, t_scene *scene,
 	dist = FT_INFINITY;
 	if (object_id < 0)
 		return (ft_plane_collision(ray, scene->planes[-object_id
-					- 1].object.as_plane));
+				- 1].object.as_plane));
 	else
 		obj = &scene->objects[object_id];
 	if (obj->type == object_type_quad)
@@ -64,6 +67,8 @@ static inline float	ft_get_object_distance(t_ray ray, t_scene *scene,
 		dist = ft_sphere_collision(ray, obj->object.as_sphere);
 	else if (obj->type == object_type_cylinder)
 		dist = ft_cylinder_collision(ray, obj->object.as_cylinder);
+	else if (obj->type == object_type_cone)
+		dist = ft_cone_collision(ray, obj->object.as_cone);
 	else if (obj->type == object_type_triangle)
 		dist = ft_triangle_collision(ray, obj->object.as_triangle);
 	else if (obj->type == object_type_ellipsoid)

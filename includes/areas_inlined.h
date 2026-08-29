@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/28 22:54:45 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/09 19:17:12 by pberne           ###   ########.fr       */
+/*   Updated: 2026/08/28 22:20:30 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,14 @@ static inline float	ft_cylinder_area(t_cylinder cylinder)
 
 	radius = cylinder.diameter * 0.5f;
 	return (2.0f * PI * radius * cylinder.height + 2.0 * PI * radius * radius);
+}
+
+static inline float	ft_cone_area(t_cone cone)
+{
+	float	slant;
+
+	slant = sqrtf(cone.length * cone.length + cone.radius * cone.radius);
+	return (PI * cone.radius * (cone.radius + slant));
 }
 
 static inline float	ft_quad_area(t_quad quad)
@@ -55,6 +63,8 @@ static inline float	ft_get_object_area(t_object object)
 		return (ft_sphere_area(object.object.as_sphere));
 	else if (object.type == object_type_cylinder)
 		return (ft_cylinder_area(object.object.as_cylinder));
+	else if (object.type == object_type_cone)
+		return (ft_cone_area(object.object.as_cone));
 	else if (object.type == object_type_quad)
 		return (ft_quad_area(object.object.as_quad));
 	else if (object.type == object_type_triangle)

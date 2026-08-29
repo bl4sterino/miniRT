@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/24 17:09:03 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/12 09:46:21 by pberne           ###   ########.fr       */
+/*   Updated: 2026/08/28 22:20:39 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,6 +58,22 @@ t_bounds	ft_get_cylinder_bounds(t_cylinder cyl)
 	bounds.max.y = fmaxf(cyl.position.y, cyl.top_center.y) + extents.y;
 	bounds.max.z = fmaxf(cyl.position.z, cyl.top_center.z) + extents.z;
 	return (ft_processed_bounds(bounds));
+}
+
+t_bounds	ft_get_cone_bounds(t_cone cone)
+{
+	t_bounds	bounds;
+	t_v3f		extents;
+
+	extents.x = cone.radius * sqrtf(fmaxf(0.0f,
+			1.0f - cone.direction.x * cone.direction.x));
+	extents.y = cone.radius * sqrtf(fmaxf(0.0f,
+			1.0f - cone.direction.y * cone.direction.y));
+	extents.z = cone.radius * sqrtf(fmaxf(0.0f,
+			1.0f - cone.direction.z * cone.direction.z));
+	bounds.min = ft_v3f_min(ft_v3f_sub(cone.position, extents), cone.apex);
+	bounds.max = ft_v3f_max(ft_v3f_add(cone.position, extents), cone.apex);
+	return (ft_processed_bounds(ft_get_minimum_bounds(bounds)));
 }
 
 t_bounds	ft_get_quad_bounds(t_quad quad)

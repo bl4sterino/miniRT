@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/12 20:22:05 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/13 15:24:56 by pberne           ###   ########.fr       */
+/*   Updated: 2026/08/28 22:20:40 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,8 +31,10 @@ void	ft_allocate_scene_data(t_scene *scene, int *counts)
 	scene->lights = ft_malloc_id(sizeof(t_light) * counts[object_type_light],
 			malloc_id_scene);
 	scene->num_lights = counts[object_type_light];
-	scene->num_objects = counts[4] + counts[5] + counts[6] + counts[7]
-		+ counts[8];
+	scene->num_objects = counts[object_type_sphere]
+		+ counts[object_type_cylinder] + counts[object_type_cone]
+		+ counts[object_type_quad] + counts[object_type_triangle]
+		+ counts[object_type_ellipsoid];
 	scene->objects = ft_malloc_id(sizeof(t_object) * scene->num_objects,
 			malloc_id_scene);
 	scene->raw_objects = ft_malloc_id(sizeof(t_object) * scene->num_objects,

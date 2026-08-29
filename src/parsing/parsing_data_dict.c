@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/21 10:26:09 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/04 11:09:34 by pberne           ###   ########.fr       */
+/*   Updated: 2026/08/28 22:20:38 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,7 @@ t_dict	*ft_setup_parsing_dict(t_dict *dict, int malloc_id)
 	ft_dict_set(&dict, "sp", ft_get_parser_sphere(malloc_id));
 	ft_dict_set(&dict, "pl", ft_get_parser_plane(malloc_id));
 	ft_dict_set(&dict, "cy", ft_get_parser_cylinder(malloc_id));
+	ft_dict_set(&dict, "co", ft_get_parser_cone(malloc_id));
 	ft_dict_set(&dict, "q", ft_get_parser_quad(malloc_id));
 	ft_dict_set(&dict, "t", ft_get_parser_triangle(malloc_id));
 	ft_dict_set(&dict, "el", ft_get_parser_ellipsoid(malloc_id));

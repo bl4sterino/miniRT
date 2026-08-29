@@ -6,7 +6,7 @@
 #    By: pberne <pberne@student.42.fr>              +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/11/30 11:15:39 by pberne            #+#    #+#              #
-#    Updated: 2026/04/12 23:36:31 by pberne           ###   ########.fr        #
+#    Updated: 2026/08/28 22:17:58 by pberne           ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -78,6 +78,7 @@ FILES = main_utils \
 		parsing/parsing_A_C_L \
 		parsing/parsing_sp \
 		parsing/parsing_pl_cy \
+		parsing/parsing_cone \
 		parsing/parsing_q \
 		parsing/parsing_t \
 		parsing/parsing_texture \
@@ -100,6 +101,7 @@ FILES = main_utils \
 		rendering/render \
 		rendering/render_mode \
 		rendering/viewport \
+		rendering/collision_cone \
 		rendering/bvh_builder \
 		rendering/bvh_builder_split_utils \
 		rendering/bvh_builder_utils \

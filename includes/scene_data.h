@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 15:31:29 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/14 00:00:08 by pberne           ###   ########.fr       */
+/*   Updated: 2026/08/28 22:20:32 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -102,6 +102,16 @@ typedef struct s_cylinder
 	float				height;
 }						t_cylinder;
 
+typedef struct s_cone
+{
+	t_v3f				position;
+	t_v3f				direction;
+	t_v3f				apex;
+	float				diameter;
+	float				radius;
+	float				length;
+}						t_cone;
+
 typedef struct s_quad
 {
 	t_v3f				position;
@@ -148,6 +158,7 @@ typedef enum e_object_type
 	object_type_plane,
 	object_type_sphere,
 	object_type_cylinder,
+	object_type_cone,
 	object_type_quad,
 	object_type_triangle,
 	object_type_ellipsoid,
@@ -169,6 +180,7 @@ typedef struct s_parsed_object
 		t_sphere		as_sphere;
 		t_plane			as_plane;
 		t_cylinder		as_cylinder;
+		t_cone			as_cone;
 		t_quad			as_quad;
 		t_triangle		as_triangle;
 		t_ellipsoid		as_ellipsoid;
@@ -197,6 +209,7 @@ typedef struct s_object
 	{
 		t_sphere		as_sphere;
 		t_cylinder		as_cylinder;
+		t_cone			as_cone;
 		t_plane			as_plane;
 		t_quad			as_quad;
 		t_triangle		as_triangle;
@@ -338,6 +351,7 @@ t_list					*ft_get_parser_material(int id);
 t_struct_parser_data	*ft_get_parser_sphere(int id);
 t_struct_parser_data	*ft_get_parser_plane(int id);
 t_struct_parser_data	*ft_get_parser_cylinder(int id);
+t_struct_parser_data	*ft_get_parser_cone(int id);
 t_struct_parser_data	*ft_get_parser_quad(int id);
 int						ft_try_parse_texture(char **strs, int malloc_id,
 							t_list **object_lst);
@@ -351,6 +365,7 @@ void					ft_parse_obj(char *filepath, int malloc_id,
 							t_list **object_lst, t_material mat);
 
 t_cylinder				ft_get_processed_cylinder(t_cylinder cyl);
+t_cone					ft_get_processed_cone(t_cone cone);
 t_quad					ft_get_processed_quad(t_quad quad);
 t_struct_parser_data	*ft_get_parser_triangle(int id);
 t_triangle				ft_get_processed_triangle(t_triangle tri);
@@ -390,6 +405,7 @@ void					ft_push_tex(t_data *d, t_scene *scene,
 
 t_bounds				ft_get_sphere_bounds(t_sphere sphere);
 t_bounds				ft_get_cylinder_bounds(t_cylinder cyl);
+t_bounds				ft_get_cone_bounds(t_cone cone);
 t_bounds				ft_get_quad_bounds(t_quad quad);
 t_bounds				ft_get_triangle_bounds(t_triangle tri);
 t_bounds				ft_get_ellipsoid_bounds(t_ellipsoid el);

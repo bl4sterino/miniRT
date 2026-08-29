@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 15:36:43 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/14 00:01:23 by pberne           ###   ########.fr       */
+/*   Updated: 2026/08/28 22:20:25 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,8 @@ void	ft_print_scene_slements_count(int *counts)
 		ft_printf("spheres: %d\n", counts[object_type_sphere]);
 	if (counts[object_type_cylinder] > 0)
 		ft_printf("cylinders: %d\n", counts[object_type_cylinder]);
+	if (counts[object_type_cone] > 0)
+		ft_printf("cones: %d\n", counts[object_type_cone]);
 	if (counts[object_type_quad] > 0)
 		ft_printf("quads: %d\n", counts[object_type_quad]);
 	if (counts[object_type_ellipsoid] > 0)
@@ -75,7 +77,7 @@ t_scene	*ft_fill_scene(t_data *d, t_scene *scene, t_list *lst, int *counts)
 t_scene	*ft_build_scene_from_elements(t_data *d, t_list *lst)
 {
 	t_scene	*scene;
-	int		counts[11];
+	int		counts[object_type_count];
 
 	ft_memset_int(counts, 0, object_type_count);
 	ft_count_matches(lst, counts);

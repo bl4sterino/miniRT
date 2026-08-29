@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/20 15:56:34 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/10 15:03:00 by pberne           ###   ########.fr       */
+/*   Updated: 2026/08/28 22:20:35 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 # define UVS_H
 
 # include "uv_cyl.h"
+# include "uv_cone.h"
 # include "uv_sp_pl_q_el.h"
 
 t_v2f				ft_triangle_uv(t_v3f pos, t_triangle tri, t_v2f tri_uv);
@@ -48,6 +49,8 @@ static inline t_v2f	ft_get_hit_uv(t_v3f pos, int hit, t_scene *scene,
 			uv = ft_sphere_uv(pos, object.object.as_sphere);
 		else if (object.type == object_type_cylinder)
 			uv = ft_cylinder_uv(pos, object.object.as_cylinder);
+		else if (object.type == object_type_cone)
+			uv = ft_cone_uv(pos, object.object.as_cone);
 		else if (object.type == object_type_quad)
 			uv = ft_quad_uv(pos, object.object.as_quad);
 		else if (object.type == object_type_triangle)

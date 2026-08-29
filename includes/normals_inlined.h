@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/28 21:41:13 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/11 12:58:58 by pberne           ###   ########.fr       */
+/*   Updated: 2026/08/28 22:19:39 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,7 +54,7 @@ static inline t_v3f	ft_get_hit_normal(t_pixel_color_context *c, t_scene *scene,
 
 	if (c->hit < 0)
 		return (ft_get_sided_normal(scene->planes[-c->hit
-					- 1].object.as_plane.normal, ray_dir));
+				- 1].object.as_plane.normal, ray_dir));
 	object = scene->objects[c->hit];
 	if (object.type == object_type_sphere)
 		return (ft_get_sided_normal(ft_sphere_normal(c->hit_point,
@@ -62,6 +62,8 @@ static inline t_v3f	ft_get_hit_normal(t_pixel_color_context *c, t_scene *scene,
 	else if (object.type == object_type_cylinder)
 		return (ft_cylinder_normal(c->hit_point, object.object.as_cylinder,
 				ray_dir));
+	else if (object.type == object_type_cone)
+		return (ft_cone_normal(c->hit_point, object.object.as_cone, ray_dir));
 	else if (object.type == object_type_quad)
 		return (ft_get_sided_normal(object.object.as_quad.normal, ray_dir));
 	else if (object.type == object_type_triangle)
@@ -86,7 +88,7 @@ static inline t_v3f	ft_get_hit_normal_raw(t_v3f hit_point, t_scene *scene,
 
 	if (hit < 0)
 		return (ft_get_sided_normal(scene->planes[-hit
-					- 1].object.as_plane.normal, ray_dir));
+				- 1].object.as_plane.normal, ray_dir));
 	object = scene->objects[hit];
 	if (object.type == object_type_sphere)
 		return (ft_get_sided_normal(ft_sphere_normal(hit_point,
@@ -94,6 +96,8 @@ static inline t_v3f	ft_get_hit_normal_raw(t_v3f hit_point, t_scene *scene,
 	else if (object.type == object_type_cylinder)
 		return (ft_cylinder_normal(hit_point, object.object.as_cylinder,
 				ray_dir));
+	else if (object.type == object_type_cone)
+		return (ft_cone_normal(hit_point, object.object.as_cone, ray_dir));
 	else if (object.type == object_type_quad)
 		return (ft_get_sided_normal(object.object.as_quad.normal, ray_dir));
 	else if (object.type == object_type_triangle)

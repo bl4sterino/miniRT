@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/27 16:33:14 by pberne            #+#    #+#             */
-/*   Updated: 2026/03/30 16:53:52 by pberne           ###   ########.fr       */
+/*   Updated: 2026/08/28 22:20:27 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,8 @@ void	ft_check_objects_collisions_debug(t_ray ray, t_scene *scene,
 		dist = ft_sphere_collision(ray, obj->object.as_sphere);
 	else if (obj->type == object_type_cylinder)
 		dist = ft_cylinder_collision(ray, obj->object.as_cylinder);
+	else if (obj->type == object_type_cone)
+		dist = ft_cone_collision(ray, obj->object.as_cone);
 	else if (obj->type == object_type_triangle)
 		dist = ft_triangle_collision(ray, obj->object.as_triangle);
 	else if (obj->type == object_type_ellipsoid)

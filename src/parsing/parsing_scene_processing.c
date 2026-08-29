@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/04 18:18:10 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/12 23:41:49 by pberne           ###   ########.fr       */
+/*   Updated: 2026/08/28 22:20:25 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,9 @@ void	ft_process_objects_bounds(t_scene *scene)
 		else if (scene->raw_objects[i].type == object_type_cylinder)
 			scene->raw_objects[i].bounds = ft_get_cylinder_bounds(
 					scene->raw_objects[i].object.as_cylinder);
+		else if (scene->raw_objects[i].type == object_type_cone)
+			scene->raw_objects[i].bounds = ft_get_cone_bounds(
+					scene->raw_objects[i].object.as_cone);
 		else if (scene->raw_objects[i].type == object_type_quad)
 			scene->raw_objects[i].bounds = ft_get_quad_bounds(
 					scene->raw_objects[i].object.as_quad);

@@ -6,7 +6,7 @@
 /*   By: pberne <pberne@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/12 20:22:05 by pberne            #+#    #+#             */
-/*   Updated: 2026/04/12 23:36:18 by pberne           ###   ########.fr       */
+/*   Updated: 2026/08/28 22:13:01 by pberne           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,6 +66,15 @@ void	ft_push_shapes(t_scene *scene, t_extraction_counts *counts,
 		ft_normalize_vector(&(po->object.as_cylinder.normal));
 		scene->raw_objects[counts->object].object.as_cylinder
 			= ft_get_processed_cylinder(po->object.as_cylinder);
+	}
+	else if (po->type == object_type_cone)
+	{
+		if (po->object.as_cone.diameter <= EPSILON
+			|| po->object.as_cone.length <= EPSILON)
+			ft_exit_str_fd(1, "Cone diameter and length must be positive\n", 2);
+		ft_normalize_vector(&(po->object.as_cone.direction));
+		scene->raw_objects[counts->object].object.as_cone
+			= ft_get_processed_cone(po->object.as_cone);
 	}
 	else if (po->type == object_type_ellipsoid)
 		scene->raw_objects[counts->object].object.as_ellipsoid
