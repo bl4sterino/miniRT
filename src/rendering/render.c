@@ -31,31 +31,12 @@ void	ft_create_tasks_and_wait_for_completion(t_data *d)
 	pthread_mutex_unlock(&d->threads_data.task_mutex);
 }
 
-void	ft_render_preprocess_2(t_data *d)
+static void	ft_render_preprocess(t_data *d)
 {
 	if (d->dirty_frame)
 		ft_set_all_cameras_dirty(d);
 	ft_clear_dirty_cameras(d);
 	ft_prepare_cache_frame(d);
-}
-
-void	ft_render_preprocess(t_data *d)
-{
-	int	i;
-
-	i = 0;
-	while (i < d->scene->num_objects)
-	{
-		d->scene->objects[i].material.reflectiveness_rand = fast_rand();
-		i++;
-	}
-	i = 0;
-	while (i < d->scene->num_planes)
-	{
-		d->scene->planes[i].material.reflectiveness_rand = fast_rand();
-		i++;
-	}
-	ft_render_preprocess_2(d);
 }
 
 void	ft_render(t_data *d)

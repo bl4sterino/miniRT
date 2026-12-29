@@ -32,6 +32,15 @@ typedef struct s_sample_texture_context
 	int				y1;
 }					t_sample_texture_context;
 
+static inline int	ft_should_reflect(float reflectiveness)
+{
+	if (reflectiveness <= 0.0f)
+		return (0);
+	if (reflectiveness >= 1.0f)
+		return (1);
+	return (fast_rand() < reflectiveness);
+}
+
 static inline t_v3f	ft_sample_texture_hdr(t_texture *tex, t_v2f uv)
 {
 	t_sample_texture_context	c;

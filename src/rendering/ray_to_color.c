@@ -61,7 +61,7 @@ int	ft_ray_refraction(t_ray ray, t_scene *scene, t_out_buffer *out,
 					out, SELECTED_NONE));
 		return (1);
 	}
-	c->mat.reflectiveness_rand = -1.0f;
+	c->mat.reflectiveness = 1.0f;
 	c->mat.diffusion = 0.0f;
 	return (0);
 }
@@ -75,7 +75,7 @@ t_v3f	ft_ray_bounce(t_ray ray, t_scene *scene, t_out_buffer *out,
 	float	bounce_weight;
 
 	ray.origin = c->hit_point;
-	if (c->mat.reflectiveness_rand < c->mat.reflectiveness)
+	if (ft_should_reflect(c->mat.reflectiveness))
 	{
 		c->reflected = ft_v3f_reflect(ray.direction, c->hit_normal);
 		c->new_dir = ft_v3f_lerp(c->reflected, ft_v3f_random_hem(c->hit_normal),

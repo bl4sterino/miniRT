@@ -22,7 +22,6 @@ typedef struct s_material
 	t_v3f				color;
 	float				diffusion;
 	float				reflectiveness;
-	float				reflectiveness_rand;
 	float				emission;
 	float				refraction;
 	int					color_tex;
