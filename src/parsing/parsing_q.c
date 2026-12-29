@@ -10,43 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "rt.h"
-
-t_struct_parser_data	*ft_get_parser_quad_2(int id,
-		t_struct_parser_data *struct_parser)
-{
-	struct_parser->material_lst = ft_get_parser_material(id);
-	return (struct_parser);
-}
-
-t_struct_parser_data	*ft_get_parser_quad(int id)
-{
-	t_list					*lst;
-	t_parsing_data			d;
-	t_struct_parser_data	*struct_parser;
-
-	struct_parser = ft_malloc_id(sizeof(t_struct_parser_data), id);
-	struct_parser->type = object_type_quad;
-	lst = 0;
-	d = (t_parsing_data){p_float, offsetof(t_quad, position.x), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_quad, position.y), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_quad, position.z), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_quad, normal.x), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_quad, normal.y), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_quad, normal.z), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_quad, size.x), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_quad, size.y), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	struct_parser->element_lst = lst;
-	return (ft_get_parser_quad_2(id, struct_parser));
-}
+#include "parsing.h"
 
 t_quad	ft_get_processed_quad(t_quad quad)
 {
@@ -60,4 +24,21 @@ t_quad	ft_get_processed_quad(t_quad quad)
 	quad.u_axis = ft_v3f_normalize(ft_v3f_cross(helper, quad.normal));
 	quad.v_axis = ft_v3f_cross(quad.normal, quad.u_axis);
 	return (quad);
+}
+
+int	ft_parse_quad(t_tokens *t, t_builder *b)
+{
+	t_object	*o;
+	t_quad		*v;
+
+	o = ft_new_shape(b, object_type_quad);
+	v = &o->object.as_quad;
+	if (!ft_read_vec3(t, &v->position)
+		|| !ft_read_vec3(t, &v->normal)
+		|| !ft_read_float(t, &v->size.x)
+		|| !ft_read_float(t, &v->size.y)
+		|| !ft_read_material(t, &o->material))
+		return (0);
+	*v = ft_get_processed_quad(*v);
+	return (1);
 }

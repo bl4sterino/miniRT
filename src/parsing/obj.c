@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "rt.h"
+#include "parsing.h"
 #include "obj.h"
 
 static void	fatal_obj(char *p, int fd, t_obj_iter *i)
@@ -24,14 +24,11 @@ static void	fatal_obj(char *p, int fd, t_obj_iter *i)
 	ft_exit_str_fd(1, "\n", 2);
 }
 
-static void	add_to_list(t_list **object_lst, int malloc_id, t_obj_f *f,
-	t_material mat)
+static void	add_triangle(t_builder *b, t_obj_f *f, t_material mat)
 {
-	t_parsed_object	*new_object;
+	t_object	*new_object;
 
-	new_object = ft_malloc_id(sizeof(t_parsed_object), malloc_id);
-	ft_bzero(new_object, sizeof(t_parsed_object));
-	new_object->type = object_type_triangle;
+	new_object = ft_new_shape(b, object_type_triangle);
 	new_object->object.as_triangle = (t_triangle){
 		.points = {{{f->verts[0].v.x, f->verts[0].v.y, -f->verts[0].v.z}},
 	{{f->verts[1].v.x, f->verts[1].v.y, -f->verts[1].v.z}},
@@ -45,11 +42,9 @@ static void	add_to_list(t_list **object_lst, int malloc_id, t_obj_f *f,
 	new_object->object.as_triangle = ft_get_processed_triangle(
 			new_object->object.as_triangle);
 	new_object->material = mat;
-	ft_lstadd_front(object_lst, ft_lstnew_gc_id(new_object, malloc_id));
 }
 
-void	ft_parse_obj(char *filepath, int malloc_id, t_list **object_lst,
-	t_material mat)
+void	ft_parse_obj(char *filepath, t_builder *b, t_material mat)
 {
 	t_obj_f		f;
 	t_obj_iter	i;
@@ -69,7 +64,7 @@ void	ft_parse_obj(char *filepath, int malloc_id, t_list **object_lst,
 			break ;
 		if (r != IO_RES_OK)
 			fatal_obj(filepath, fd, &i);
-		add_to_list(object_lst, malloc_id, &f, mat);
+		add_triangle(b, &f, mat);
 	}
 	obj_iter_drop(&i);
 	close(fd);

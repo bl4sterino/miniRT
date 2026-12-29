@@ -41,18 +41,6 @@ void	ft_process_objects_bounds(t_scene *scene)
 	}
 }
 
-void	ft_count_matches(t_list *lst, int *counts)
-{
-	t_parsed_object	*element;
-
-	while (lst)
-	{
-		element = lst->content;
-		counts[element->type]++;
-		lst = lst->next;
-	}
-}
-
 void	ft_preprocess_pdfs(t_scene *scene)
 {
 	int		i;

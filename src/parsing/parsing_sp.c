@@ -10,32 +10,18 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "rt.h"
+#include "parsing.h"
 
-t_struct_parser_data	*ft_get_parser_sphere_2(int id,
-		t_struct_parser_data *struct_parser)
+int	ft_parse_sphere(t_tokens *t, t_builder *b)
 {
-	struct_parser->material_lst = ft_get_parser_material(id);
-	return (struct_parser);
-}
+	t_object	*o;
+	t_sphere	*v;
 
-t_struct_parser_data	*ft_get_parser_sphere(int id)
-{
-	t_list					*lst;
-	t_parsing_data			d;
-	t_struct_parser_data	*struct_parser;
-
-	struct_parser = ft_malloc_id(sizeof(t_struct_parser_data), id);
-	struct_parser->type = object_type_sphere;
-	lst = 0;
-	d = (t_parsing_data){p_float, offsetof(t_sphere, position.x), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_sphere, position.y), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_sphere, position.z), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_sphere, radius), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	struct_parser->element_lst = lst;
-	return (ft_get_parser_sphere_2(id, struct_parser));
+	o = ft_new_shape(b, object_type_sphere);
+	v = &o->object.as_sphere;
+	if (!ft_read_vec3(t, &v->position)
+		|| !ft_read_float(t, &v->radius)
+		|| !ft_read_material(t, &o->material))
+		return (0);
+	return (1);
 }

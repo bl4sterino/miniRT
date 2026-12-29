@@ -10,22 +10,20 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "rt.h"
+#include "parsing.h"
 
-t_struct_parser_data	*ft_get_parser_skybox(int id)
+int	ft_parse_skybox(t_tokens *t, t_builder *b)
 {
-	t_list					*lst;
-	t_parsing_data			d;
-	t_struct_parser_data	*struct_parser;
+	b->counts[object_type_skybox]++;
+	return (ft_read_int(t, &b->sky.color)
+		&& ft_read_int(t, &b->sky.luminance));
+}
 
-	struct_parser = ft_malloc_id(sizeof(t_struct_parser_data), id);
-	struct_parser->type = object_type_skybox;
-	lst = 0;
-	d = (t_parsing_data){p_int, offsetof(t_skybox, color), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_int, offsetof(t_skybox, luminance), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	struct_parser->element_lst = lst;
-	struct_parser->material_lst = NULL;
-	return (struct_parser);
+void	ft_load_sky(t_scene *s, t_skybox sky)
+{
+	if (sky.color < 2 || sky.color >= s->num_textures
+		|| sky.luminance < 2 || sky.luminance >= s->num_textures)
+		ft_exit_str_fd(1, "Skybox texture is out of range\n", 2);
+	ft_create_hdr_tex(&s->skybox_tex, &s->textures[sky.color],
+		&s->textures[sky.luminance]);
 }

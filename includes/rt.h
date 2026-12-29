@@ -232,6 +232,7 @@ float		ft_get_triangle_area(t_v3f A, t_v3f B, t_v3f C);
 int			rect_contains(t_rect rect, t_v2i pos);
 
 t_camera	*get_active_camera(t_scene *s);
+void		ft_camera_axes(t_camera *cam);
 void		add_camera(t_scene *scene, t_camera *cam);
 void		remove_camera(t_scene *scene);
 void		refresh_grid(t_data *d);

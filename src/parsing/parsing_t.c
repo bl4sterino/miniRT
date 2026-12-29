@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "rt.h"
+#include "parsing.h"
 
 t_triangle	ft_get_processed_triangle(t_triangle tri)
 {
@@ -37,34 +37,18 @@ t_triangle	ft_get_processed_triangle(t_triangle tri)
 	return (tri);
 }
 
-t_struct_parser_data	*ft_get_parser_triangle_2(int id,
-		t_struct_parser_data *struct_parser)
+int	ft_parse_triangle(t_tokens *t, t_builder *b)
 {
-	struct_parser->material_lst = ft_get_parser_material(id);
-	return (struct_parser);
-}
+	t_object	*o;
+	t_triangle	*v;
 
-t_struct_parser_data	*ft_get_parser_triangle(int id)
-{
-	t_list					*lst;
-	t_parsing_data			d;
-	t_struct_parser_data	*struct_parser;
-	int						i;
-
-	struct_parser = ft_malloc_id(sizeof(t_struct_parser_data), id);
-	struct_parser->type = object_type_triangle;
-	lst = 0;
-	i = 0;
-	while (i < 3)
-	{
-		d = (t_parsing_data){p_float, offsetof(t_triangle, points[i].x), 0};
-		ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-		d = (t_parsing_data){p_float, offsetof(t_triangle, points[i].y), 0};
-		ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-		d = (t_parsing_data){p_float, offsetof(t_triangle, points[i].z), 0};
-		ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-		i++;
-	}
-	struct_parser->element_lst = lst;
-	return (ft_get_parser_triangle_2(id, struct_parser));
+	o = ft_new_shape(b, object_type_triangle);
+	v = &o->object.as_triangle;
+	if (!ft_read_vec3(t, &v->points[0])
+		|| !ft_read_vec3(t, &v->points[1])
+		|| !ft_read_vec3(t, &v->points[2])
+		|| !ft_read_material(t, &o->material))
+		return (0);
+	*v = ft_get_processed_triangle(*v);
+	return (1);
 }

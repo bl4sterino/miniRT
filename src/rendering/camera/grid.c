@@ -20,6 +20,13 @@ void	refresh_grid(t_data *d)
 	d->dirty_frame = 1;
 }
 
+void	ft_camera_axes(t_camera *cam)
+{
+	cam->right = ft_v3f_normalize(ft_v3f_cross(cam->direction, v3f(0.0f, 1.0f,
+					0.0f)));
+	cam->up = ft_v3f_normalize(ft_v3f_cross(cam->right, cam->direction));
+}
+
 // FIXME: store/double capacity
 void	add_camera(t_scene *scene, t_camera *cam)
 {
@@ -32,9 +39,7 @@ void	add_camera(t_scene *scene, t_camera *cam)
 	ft_memcpy(new, scene->cameras, sizeof(*new) * scene->num_cameras);
 	old = scene->cameras;
 	scene->cameras = new;
-	cam->right = ft_v3f_normalize(ft_v3f_cross(cam->direction, v3f(0.0f, 1.0f,
-					0.0f)));
-	cam->up = ft_v3f_normalize(ft_v3f_cross(cam->right, cam->direction));
+	ft_camera_axes(cam);
 	if (cam->render_mode < 0 || cam->render_mode > RENDER_RAY_TARGETS)
 		ft_exit_str_fd(1, "Camera render mode is out of range\n", 2);
 	scene->cameras[scene->num_cameras++] = *cam;

@@ -66,11 +66,11 @@ t_bounds	ft_get_cone_bounds(t_cone cone)
 	t_v3f		extents;
 
 	extents.x = cone.radius * sqrtf(fmaxf(0.0f,
-			1.0f - cone.direction.x * cone.direction.x));
+				1.0f - cone.direction.x * cone.direction.x));
 	extents.y = cone.radius * sqrtf(fmaxf(0.0f,
-			1.0f - cone.direction.y * cone.direction.y));
+				1.0f - cone.direction.y * cone.direction.y));
 	extents.z = cone.radius * sqrtf(fmaxf(0.0f,
-			1.0f - cone.direction.z * cone.direction.z));
+				1.0f - cone.direction.z * cone.direction.z));
 	bounds.min = ft_v3f_min(ft_v3f_sub(cone.position, extents), cone.apex);
 	bounds.max = ft_v3f_max(ft_v3f_add(cone.position, extents), cone.apex);
 	return (ft_processed_bounds(ft_get_minimum_bounds(bounds)));
@@ -101,23 +101,6 @@ t_bounds	ft_get_quad_bounds(t_quad quad)
 		bounds.max.x = fmax(bounds.max.x, corners[i].x);
 		bounds.max.y = fmax(bounds.max.y, corners[i].y);
 		bounds.max.z = fmax(bounds.max.z, corners[i].z);
-	}
-	return (ft_processed_bounds(ft_get_minimum_bounds(bounds)));
-}
-
-t_bounds	ft_get_triangle_bounds(t_triangle tri)
-{
-	t_bounds	bounds;
-	int			i;
-
-	bounds.min = tri.points[0];
-	bounds.max = tri.points[0];
-	i = 1;
-	while (i < 3)
-	{
-		bounds.min = ft_v3f_min(bounds.min, tri.points[i]);
-		bounds.max = ft_v3f_max(bounds.max, tri.points[i]);
-		i++;
 	}
 	return (ft_processed_bounds(ft_get_minimum_bounds(bounds)));
 }

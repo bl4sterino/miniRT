@@ -10,74 +10,39 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "rt.h"
+#include "parsing.h"
 
-t_struct_parser_data	*ft_get_parser_plane2(int id,
-		t_struct_parser_data *struct_parser)
+int	ft_parse_plane(t_tokens *t, t_builder *b)
 {
-	struct_parser->material_lst = ft_get_parser_material(id);
-	return (struct_parser);
+	t_object	*o;
+	t_plane		*v;
+
+	o = ft_new_shape(b, object_type_plane);
+	v = &o->object.as_plane;
+	if (!ft_read_vec3(t, &v->position)
+		|| !ft_read_vec3(t, &v->normal)
+		|| !ft_read_material(t, &o->material))
+		return (0);
+	ft_normalize_vector(&v->normal);
+	return (1);
 }
 
-t_struct_parser_data	*ft_get_parser_plane(int id)
+int	ft_parse_cylinder(t_tokens *t, t_builder *b)
 {
-	t_list					*lst;
-	t_parsing_data			d;
-	t_struct_parser_data	*struct_parser;
+	t_object	*o;
+	t_cylinder	*v;
 
-	struct_parser = ft_malloc_id(sizeof(t_struct_parser_data), id);
-	struct_parser->type = object_type_plane;
-	lst = 0;
-	d = (t_parsing_data){p_float, offsetof(t_plane, position.x), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_plane, position.y), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_plane, position.z), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_plane, normal.x), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_plane, normal.y), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_plane, normal.z), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	struct_parser->element_lst = lst;
-	return (ft_get_parser_plane2(id, struct_parser));
-}
-
-t_struct_parser_data	*ft_get_parser_cylinder2(int id, t_list *lst,
-		t_parsing_data d, t_struct_parser_data *struct_parser)
-{
-	d = (t_parsing_data){p_float, offsetof(t_cylinder, height), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	struct_parser->element_lst = lst;
-	struct_parser->material_lst = ft_get_parser_material(id);
-	return (struct_parser);
-}
-
-t_struct_parser_data	*ft_get_parser_cylinder(int id)
-{
-	t_list					*lst;
-	t_parsing_data			d;
-	t_struct_parser_data	*struct_parser;
-
-	struct_parser = ft_malloc_id(sizeof(t_struct_parser_data), id);
-	struct_parser->type = object_type_cylinder;
-	lst = 0;
-	d = (t_parsing_data){p_float, offsetof(t_cylinder, position.x), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_cylinder, position.y), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_cylinder, position.z), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_cylinder, normal.x), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_cylinder, normal.y), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_cylinder, normal.z), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_cylinder, diameter), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	return (ft_get_parser_cylinder2(id, lst, d, struct_parser));
+	o = ft_new_shape(b, object_type_cylinder);
+	v = &o->object.as_cylinder;
+	if (!ft_read_vec3(t, &v->position)
+		|| !ft_read_vec3(t, &v->normal)
+		|| !ft_read_float(t, &v->diameter)
+		|| !ft_read_float(t, &v->height)
+		|| !ft_read_material(t, &o->material))
+		return (0);
+	ft_normalize_vector(&v->normal);
+	*v = ft_get_processed_cylinder(*v);
+	return (1);
 }
 
 t_cylinder	ft_get_processed_cylinder(t_cylinder cyl)

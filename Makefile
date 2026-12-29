@@ -69,10 +69,11 @@ FILES = main_utils \
 		input/render_dof_settings \
 		monitoring/clock \
 		monitoring/clock_2 \
-		parsing/parsing_data_dict \
+		vector/vector \
+		parsing/parsing_dispatch \
 		parsing/parsing_scene \
-		parsing/parsing_scene_allocator \
-		parsing/parsing_scene_extractor \
+		parsing/parsing_builder \
+		parsing/parsing_finalize \
 		parsing/parsing_scene_processing \
 		parsing/parsing_material \
 		parsing/parsing_A_C_L \
@@ -85,8 +86,8 @@ FILES = main_utils \
 		parsing/create_hdr_tex \
 		parsing/parsing_ellipsoid \
 		parsing/parsing_skybox \
-		parsing/parsing_scene_push_A_C_L_shapes \
-		parsing/parsing_scene_push_planes_tex_sky \
+		parsing/parsing_reader \
+		parsing/parsing_values \
 		parsing/parsing_normalization \
 		parsing/parsing_error \
 		parsing/parsing_get_bounds \

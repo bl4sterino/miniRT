@@ -164,31 +164,10 @@ typedef enum e_object_type
 	object_type_ellipsoid,
 	object_type_texture_path,
 	object_type_skybox,
-	object_type_count
+	OBJECT_TYPE_COUNT
 }						t_object_type;
 
 /// OBJECTS UNION
-
-typedef struct s_parsed_object
-{
-	t_object_type		type;
-	union				u_parsed_object
-	{
-		t_ambient_light	as_ambient_light;
-		t_camera		as_camera;
-		t_light			as_light;
-		t_sphere		as_sphere;
-		t_plane			as_plane;
-		t_cylinder		as_cylinder;
-		t_cone			as_cone;
-		t_quad			as_quad;
-		t_triangle		as_triangle;
-		t_ellipsoid		as_ellipsoid;
-		t_skybox		as_skybox;
-		char			*as_texture_path;
-	} object;
-	t_material			material;
-}						t_parsed_object;
 
 typedef union u_bounds
 {
@@ -221,23 +200,6 @@ typedef struct s_object
 	float				pdf;
 	int					raw_id;
 }						t_object;
-
-typedef struct s_struct_parser_data
-{
-	t_object_type		type;
-	t_list				*element_lst;
-	t_list				*material_lst;
-}						t_struct_parser_data;
-
-typedef struct s_scene_parsing_context
-{
-	int					fd;
-	char				*line;
-	t_dict				*dict;
-	char				**strs;
-	t_list				*object_lst;
-	int					line_count;
-}						t_scene_parsing_context;
 
 typedef struct s_bounds2x
 {
@@ -337,72 +299,12 @@ typedef struct s_data	t_data;
 /// METHODS
 
 t_scene					*ft_parse_map(t_data *d, char *filename);
-t_dict					*ft_setup_parsing_dict(t_dict *dict, int malloc_id);
-t_parsing_data			*ft_get_pdata(int malloc_id, t_parsing_data d);
-
-// PARSERS
-
-void					ft_parsing_error_on_line(int n);
-
-t_struct_parser_data	*ft_get_parser_ambient_light(int id);
-t_struct_parser_data	*ft_get_parser_camera(int id);
-t_struct_parser_data	*ft_get_parser_light(int id);
-t_list					*ft_get_parser_material(int id);
-t_struct_parser_data	*ft_get_parser_sphere(int id);
-t_struct_parser_data	*ft_get_parser_plane(int id);
-t_struct_parser_data	*ft_get_parser_cylinder(int id);
-t_struct_parser_data	*ft_get_parser_cone(int id);
-t_struct_parser_data	*ft_get_parser_quad(int id);
-int						ft_try_parse_texture(char **strs, int malloc_id,
-							t_list **object_lst);
-void					ft_load_textures(t_data *d, t_scene *scene, t_list *lst,
-							int *counts);
-void					ft_try_extract_texture(t_data *d, t_texture *out,
-							char *filepath);
-void					ft_create_hdr_tex(t_texture *out, t_texture *color,
-							t_texture *lum);
-void					ft_parse_obj(char *filepath, int malloc_id,
-							t_list **object_lst, t_material mat);
-
 t_cylinder				ft_get_processed_cylinder(t_cylinder cyl);
 t_cone					ft_get_processed_cone(t_cone cone);
 t_quad					ft_get_processed_quad(t_quad quad);
-t_struct_parser_data	*ft_get_parser_triangle(int id);
 t_triangle				ft_get_processed_triangle(t_triangle tri);
-t_struct_parser_data	*ft_get_parser_ellipsoid(int id);
 t_ellipsoid				ft_get_processed_ellipsoid(t_ellipsoid el);
-t_struct_parser_data	*ft_get_parser_skybox(int id);
-
-void					ft_count_matches(t_list *lst, int *counts);
-void					ft_allocate_scene_data(t_scene *scene, int *counts);
-void					ft_extract_scene_data(t_data *d, t_scene *scene,
-							t_list *lst, int texture_count);
-void					ft_normalize_vector(t_v3f *v);
-
-typedef struct s_extraction_counts
-{
-	int					object;
-	int					planes;
-	int					textures;
-	int					lights;
-	int					sky_color;
-	int					sky_lum;
-}						t_extraction_counts;
-
-void					ft_push_a(t_scene *scene, t_parsed_object *po);
-void					ft_push_c(t_scene *scene, t_parsed_object *po);
-void					ft_push_l(t_scene *scene, t_extraction_counts *c,
-							t_parsed_object *po);
-void					ft_prepare_sky(t_scene *scene, t_extraction_counts *c,
-							t_parsed_object *po);
-void					ft_push_sky(t_scene *scene, t_extraction_counts *c);
-void					ft_push_shapes(t_scene *scene,
-							t_extraction_counts *counts, t_parsed_object *po);
-void					ft_push_plane(t_scene *scene,
-							t_extraction_counts *counts, t_parsed_object *po);
-void					ft_push_tex(t_data *d, t_scene *scene,
-							t_extraction_counts *c, t_parsed_object *po);
-
+t_bounds				ft_get_minimum_bounds(t_bounds bounds);
 t_bounds				ft_get_sphere_bounds(t_sphere sphere);
 t_bounds				ft_get_cylinder_bounds(t_cylinder cyl);
 t_bounds				ft_get_cone_bounds(t_cone cone);
@@ -430,7 +332,5 @@ t_bounds				ft_get_bounds_range(t_object *objects, int start,
 							int branch_elements);
 
 void					ft_process_objects_bounds(t_scene *scene);
-
-void					ft_normalize_vectors(t_list *scene);
 
 #endif

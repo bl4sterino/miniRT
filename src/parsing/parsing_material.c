@@ -10,39 +10,28 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "rt.h"
+#include "parsing.h"
 
-t_list	*ft_get_parser_material_2(int id, t_parsing_data d, t_list *lst)
+int	ft_read_color(t_tokens *t, t_v3f *out)
 {
-	d = (t_parsing_data){p_int, offsetof(t_material, color_tex), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_int, offsetof(t_material, normal_tex), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	return (lst);
+	if (!ft_read_vec3(t, out)
+		|| out->x < 0 || out->x > 255
+		|| out->y < 0 || out->y > 255
+		|| out->z < 0 || out->z > 255)
+		return (0);
+	out->x /= 255.0f;
+	out->y /= 255.0f;
+	out->z /= 255.0f;
+	return (1);
 }
 
-t_list	*ft_get_parser_material(int id)
+int	ft_read_material(t_tokens *t, t_material *m)
 {
-	t_parsing_data	d;
-	t_list			*lst;
-
-	lst = 0;
-	d = (t_parsing_data){p_float_0_255_to_0_1, offsetof(t_material, color.x),
-		0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float_0_255_to_0_1, offsetof(t_material, color.y),
-		0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float_0_255_to_0_1, offsetof(t_material, color.z),
-		0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_material, diffusion), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_material, reflectiveness), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_material, emission), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	d = (t_parsing_data){p_float, offsetof(t_material, refraction), 0};
-	ft_lstadd_back(&lst, ft_lstnew_gc_id(ft_get_pdata(id, d), id));
-	return (ft_get_parser_material_2(id, d, lst));
+	return (ft_read_color(t, &m->color)
+		&& ft_read_float(t, &m->diffusion)
+		&& ft_read_float(t, &m->reflectiveness)
+		&& ft_read_float(t, &m->emission)
+		&& ft_read_float(t, &m->refraction)
+		&& ft_read_int(t, &m->color_tex)
+		&& ft_read_int(t, &m->normal_tex));
 }
