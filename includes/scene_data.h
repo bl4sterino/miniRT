@@ -197,6 +197,7 @@ typedef struct s_object
 	t_material			material;
 	t_bounds			bounds;
 	float				pdf;
+	int					bvh_leaf;
 }						t_object;
 
 typedef struct s_bounds2x
@@ -218,6 +219,7 @@ typedef struct s_bvh_node
 	int					right;
 	int					num_obj;
 	int					start;
+	int					parent;
 }						t_bvh_node;
 
 typedef struct s_bvh_ref
@@ -230,6 +232,7 @@ typedef struct s_bvh_task
 {
 	t_bvh_ref			*refs;
 	t_bvh_node			*nodes;
+	t_object			*objects;
 	int					id;
 	int					count;
 	int					workers;
@@ -315,9 +318,10 @@ t_bounds				ft_get_triangle_bounds(t_triangle tri);
 t_bounds				ft_get_ellipsoid_bounds(t_ellipsoid el);
 
 void					ft_setup_emissive_objects(t_scene *scene);
-void					ft_preprocess_pdfs(t_scene *scene);
+void					ft_update_object_pdf(t_scene *scene, int index);
 
 // BVH
+void					ft_refit_bvh(t_scene *scene, int index);
 
 int						ft_update_bvh(t_scene *scene, int start,
 							int branch_elements);

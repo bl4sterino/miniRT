@@ -52,4 +52,15 @@ static inline float	ft_get_bounds_surface(t_bounds bounds)
 	return (2.0f * (size.x * size.y + size.x * size.z + size.y * size.z));
 }
 
+static inline void	ft_pack_children(t_bvh_node *node, t_bounds a,
+		t_bounds b)
+{
+	node->bounds2x.min_x = v3f(a.min.x, b.min.x, 0);
+	node->bounds2x.max_x = v3f(a.max.x, b.max.x, 0);
+	node->bounds2x.min_y = v3f(a.min.y, b.min.y, 0);
+	node->bounds2x.max_y = v3f(a.max.y, b.max.y, 0);
+	node->bounds2x.min_z = v3f(a.min.z, b.min.z, 0);
+	node->bounds2x.max_z = v3f(a.max.z, b.max.z, 0);
+}
+
 #endif

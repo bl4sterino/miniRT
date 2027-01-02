@@ -41,9 +41,10 @@ void	ft_selected_object_controls(t_data *d)
 		ft_rotate_object(rotation, object, d, &dirty_bvh);
 	if (ft_v3f_length_squared(extra) > EPSILON)
 		ft_extra_controls(extra, object, d, &dirty_bvh);
-	if (dirty_bvh > 0)
+	if (dirty_bvh && d->selected_light == -1 && d->selected_object >= 0)
 	{
-		ft_preprocess_pdfs(d->scene);
-		d->scene->bvh_root = ft_update_bvh(d->scene, 0, d->scene->num_objects);
+		if (d->selected_object < d->scene->emissive_objects)
+			ft_update_object_pdf(d->scene, d->selected_object);
+		ft_refit_bvh(d->scene, d->selected_object);
 	}
 }

@@ -41,20 +41,14 @@ void	ft_process_objects_bounds(t_scene *scene)
 	}
 }
 
-void	ft_preprocess_pdfs(t_scene *scene)
+void	ft_update_object_pdf(t_scene *scene, int index)
 {
-	int		i;
 	float	area;
 	float	pdf;
 
-	i = 0;
-	while (i < scene->emissive_objects)
-	{
-		area = ft_get_object_area(scene->objects[i]);
-		pdf = 1.0f / (area * (float)scene->emissive_objects);
-		scene->objects[i].pdf = pdf * PI;
-		i++;
-	}
+	area = ft_get_object_area(scene->objects[index]);
+	pdf = 1.0f / (area * (float)scene->emissive_objects);
+	scene->objects[index].pdf = pdf * PI;
 }
 
 void	ft_setup_emissive_objects(t_scene *scene)
@@ -78,5 +72,7 @@ void	ft_setup_emissive_objects(t_scene *scene)
 		i++;
 	}
 	scene->emissive_objects = emissive_count;
-	ft_preprocess_pdfs(scene);
+	i = -1;
+	while (++i < emissive_count)
+		ft_update_object_pdf(scene, i);
 }
