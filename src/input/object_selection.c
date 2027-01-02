@@ -38,8 +38,6 @@ void	ft_get_object_at(t_data *d, t_v2i screenpos)
 			d->viewports[d->scene->active_camera], screenpos);
 	hit = SELECTED_NONE;
 	dist = ft_shoot_ray(ray, d->scene, &hit);
-	if (hit >= 0 && hit != SELECTED_NONE)
-		hit = d->scene->objects[hit].raw_id;
 	d->selected_object = hit;
 	d->selected_light = -1;
 	if (dist < FT_INFINITY && ft_get_key(XK_Shift_L, d))

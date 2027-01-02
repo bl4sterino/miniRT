@@ -27,16 +27,6 @@ static inline void	ft_swap_objects(t_object *a, t_object *b)
 	}
 }
 
-static inline int	ft_bvh_new_node(t_scene *scene)
-{
-	int	id;
-
-	id = scene->bvh_node_count++;
-	ft_bzero(&scene->bvh_nodes[id], sizeof(t_bvh_node));
-	scene->bvh_nodes[id].bounds = ft_empty_bounds();
-	return (id);
-}
-
 static inline int	ft_get_longest_bounds_axis(t_bounds bounds)
 {
 	t_v3d	length;

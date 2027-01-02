@@ -91,7 +91,7 @@ t_v3f	ft_get_emissive_light_color(t_v3f position, t_v3f normal,
 
 	c.rand_emissive = (int)(fast_rand() * (float)scene->emissive_objects)
 		% scene->emissive_objects;
-	c.obj = scene->raw_objects[c.rand_emissive];
+	c.obj = scene->objects[c.rand_emissive];
 	c.bypass_normal = (normal.x == 0.0f && normal.y == 0.0f
 			&& normal.z == 0.0f);
 	c.light_ray.origin = position;
@@ -102,12 +102,8 @@ t_v3f	ft_get_emissive_light_color(t_v3f position, t_v3f normal,
 	if (c.emission_dot < 0.0f)
 		return ((t_v3f){{0.0f, 0.0f, 0.0f}});
 	c.dist = ft_shoot_ray(c.light_ray, scene, &c.hit);
-	if (c.dist < FT_INFINITY && c.hit >= 0)
-	{
-		c.raw_hit = scene->objects[c.hit].raw_id;
-		if (c.raw_hit == c.rand_emissive)
-			return (ft_get_emissive_light(&c, scene));
-	}
+	if (c.dist < FT_INFINITY && c.hit == c.rand_emissive)
+		return (ft_get_emissive_light(&c, scene));
 	return ((t_v3f){{0.0f, 0.0f, 0.0f}});
 }
 

@@ -13,7 +13,7 @@
 #include "rt.h"
 
 // Traverse the array of object and "assigns" each objects to a bin
-void	ft_fill_bins(t_find_best_split_context *c, t_object *objs, int axis,
+void	ft_fill_bins(t_find_best_split_context *c, t_bvh_ref *objs, int axis,
 		int count)
 {
 	int	i;
@@ -88,23 +88,29 @@ void	ft_compare_merged_bins(t_find_best_split_context *c,
 	}
 }
 
-// Move the objects to the side they belong to,
-int	ft_partition_by_val(t_object *objs, int count, int axis, float split_val)
+// Exchange only pairs that are on the wrong side of the split.
+int	ft_partition_by_val(t_bvh_ref *objs, int count, int axis, float split_val)
 {
 	int			i;
 	int			j;
+	t_bvh_ref	tmp;
 
 	i = 0;
 	j = count - 1;
 	while (i <= j)
 	{
-		if (objs[i].bounds.center.v[axis] < split_val)
+		while (i <= j && objs[i].bounds.center.v[axis] < split_val)
 			i++;
-		else
-		{
-			ft_swap_objects(&objs[i], &objs[j]);
+		while (i <= j && objs[j].bounds.center.v[axis] >= split_val)
 			j--;
+		if (i < j)
+		{
+			tmp = objs[i];
+			objs[i++] = objs[j];
+			objs[j--] = tmp;
 		}
+		else
+			break ;
 	}
 	return (i);
 }

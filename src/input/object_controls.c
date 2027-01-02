@@ -19,7 +19,7 @@ t_object	*ft_get_selected_object(t_data *d)
 	if (d->selected_object < 0)
 		return (&d->scene->planes[-(d->selected_object + 1)]);
 	else
-		return (&d->scene->raw_objects[d->selected_object]);
+		return (&d->scene->objects[d->selected_object]);
 }
 
 void	ft_selected_object_controls(t_data *d)

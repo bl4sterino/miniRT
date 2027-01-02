@@ -23,7 +23,6 @@ static void	check_shapes(t_vector *v, int limit)
 	while (i < v->size)
 	{
 		o = ft_vec_at(v, i);
-		o->raw_id = i;
 		color = o->material.color_tex;
 		normal = o->material.normal_tex;
 		if ((color && (color >= limit || color <= -limit))
@@ -53,7 +52,7 @@ t_scene	*ft_finalize(t_builder *b)
 	s = ft_malloc_id(sizeof(*s), malloc_id_scene);
 	ft_bzero(s, sizeof(*s));
 	s->ambient_light = b->ambient;
-	s->raw_objects = b->objects.data;
+	s->objects = b->objects.data;
 	s->num_objects = b->objects.size;
 	s->planes = b->planes.data;
 	s->num_planes = b->planes.size;
@@ -66,8 +65,6 @@ t_scene	*ft_finalize(t_builder *b)
 	s->skybox_sphere.radius = 1.0f;
 	if (b->counts[object_type_skybox])
 		ft_load_sky(s, b->sky);
-	s->objects = ft_malloc_id(sizeof(t_object) * s->num_objects,
-			malloc_id_scene);
 	s->bvh_node_capacity = s->num_objects * 2;
 	s->bvh_nodes = ft_malloc_id(sizeof(t_bvh_node) * s->bvh_node_capacity,
 			malloc_id_scene);

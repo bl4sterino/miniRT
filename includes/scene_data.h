@@ -197,7 +197,6 @@ typedef struct s_object
 	t_material			material;
 	t_bounds			bounds;
 	float				pdf;
-	int					raw_id;
 }						t_object;
 
 typedef struct s_bounds2x
@@ -220,6 +219,21 @@ typedef struct s_bvh_node
 	int					num_obj;
 	int					start;
 }						t_bvh_node;
+
+typedef struct s_bvh_ref
+{
+	t_bounds			bounds;
+	int					index;
+}						t_bvh_ref;
+
+typedef struct s_bvh_task
+{
+	t_bvh_ref			*refs;
+	t_bvh_node			*nodes;
+	int					id;
+	int					count;
+	int					workers;
+}						t_bvh_task;
 
 typedef struct s_bin
 {
@@ -246,17 +260,7 @@ typedef struct s_bvh_best_context
 	double				surface;
 	int					axis;
 	float				split_val;
-	int					left_id;
 }						t_bvh_best_context;
-
-typedef struct s_split_bvh_context
-{
-	float				mid;
-	t_bvh_best_context	best;
-	int					left_count;
-	int					i;
-	t_bvh_node			*node;
-}						t_split_bvh_context;
 
 typedef struct s_texture
 {
@@ -283,7 +287,6 @@ typedef struct s_scene
 	int					emissive_objects;
 	int					total_emissive_count;
 	t_object			*objects;
-	t_object			*raw_objects;
 	t_bvh_node			*bvh_nodes;
 	int					bvh_node_capacity;
 	int					bvh_root;
@@ -318,14 +321,13 @@ void					ft_preprocess_pdfs(t_scene *scene);
 
 int						ft_update_bvh(t_scene *scene, int start,
 							int branch_elements);
-int						ft_bvh_builder(t_scene *scene, int start,
-							int branch_elements);
+int						ft_bvh_split(t_bvh_task *task);
 void					ft_fill_bins(t_find_best_split_context *c,
-							t_object *objs, int axis, int count);
+							t_bvh_ref *objs, int axis, int count);
 void					ft_get_right_merged_bins(t_find_best_split_context *c);
 void					ft_compare_merged_bins(t_find_best_split_context *c,
 							t_bvh_best_context *best, int axis);
-int						ft_partition_by_val(t_object *objs, int count, int axis,
+int						ft_partition_by_val(t_bvh_ref *objs, int count, int axis,
 							float split_val);
 t_bounds				ft_get_bounds_range(t_object *objects, int start,
 							int branch_elements);

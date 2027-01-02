@@ -15,7 +15,7 @@
 
 // Computes a Split on a specific axis by pushing items into N bins and
 // comparing their SAH
-void	ft_find_best_split_binned(t_object *objs, t_v2i count_axis,
+static void	ft_find_best_split_binned(t_bvh_ref *objs, t_v2i count_axis,
 		t_bounds parent, t_bvh_best_context *best)
 {
 	t_find_best_split_context	c;
@@ -30,69 +30,43 @@ void	ft_find_best_split_binned(t_object *objs, t_v2i count_axis,
 	ft_compare_merged_bins(&c, best, count_axis.y);
 }
 
-// In case there was a tie for the split axis, we default to longest axis,
-// If there is a tie in longest axis, we just split the object
-void	ft_split_fallbacks(t_split_bvh_context *c, t_scene *scene, int start,
-		int branch_elements)
+static int	ft_midpoint_split(t_bvh_task *task, t_bvh_node *node)
 {
-	if (c->best.axis != -1)
-		c->left_count = ft_partition_by_val(&scene->objects[start],
-				branch_elements, c->best.axis, c->best.split_val);
-	if (c->left_count <= 0 || c->left_count >= branch_elements)
-	{
-		c->best.axis = ft_get_longest_bounds_axis(c->node->bounds);
-		c->mid = (c->node->bounds.min.v[c->best.axis]
-				+ c->node->bounds.max.v[c->best.axis]) * 0.5f;
-		c->left_count = ft_partition_by_val(&scene->objects[start],
-				branch_elements, c->best.axis, c->mid);
-		if (c->left_count <= 0 || c->left_count >= branch_elements)
-			c->left_count = branch_elements / 2;
-	}
+	float	mid;
+	int		axis;
+	int		left;
+
+	axis = ft_get_longest_bounds_axis(node->bounds);
+	node->split_axis = axis;
+	mid = (node->bounds.min.v[axis] + node->bounds.max.v[axis]) * 0.5f;
+	left = ft_partition_by_val(task->refs, task->count, axis, mid);
+	if (left <= 0 || left >= task->count)
+		return (task->count / 2);
+	return (left);
 }
 
-void	ft_split_bvh(t_scene *scene, t_bvh_node *node, int start,
-		int branch_elements)
+int	ft_bvh_split(t_bvh_task *task)
 {
-	t_split_bvh_context	c;
+	t_bvh_best_context	best;
+	t_bvh_node			*node;
+	int					axis;
+	int					left;
 
-	c.best.surface = FT_INFINITY;
-	c.best.axis = -1;
-	c.i = -1;
-	c.node = node;
-	while (++c.i < 3)
-		ft_find_best_split_binned(&scene->objects[start],
-			(t_v2i){branch_elements, c.i}, node->bounds, &c.best);
-	c.left_count = 0;
-	ft_split_fallbacks(&c, scene, start, branch_elements);
-	node->split_axis = c.best.axis;
-	node->left = ft_bvh_builder(scene, start, c.left_count);
-	node->right = ft_bvh_builder(scene, start + c.left_count, branch_elements
-			- c.left_count);
-	node->num_obj = 0;
-}
-
-int	ft_bvh_builder(t_scene *scene, int start, int branch_elements)
-{
-	int			node_id;
-	t_bvh_node	*node;
-	int			i;
-
-	i = -1;
-	if (branch_elements <= 0)
-		return (-1);
-	node_id = ft_bvh_new_node(scene);
-	node = &scene->bvh_nodes[node_id];
-	while (++i < branch_elements)
-		node->bounds = ft_combine_bounds(node->bounds, scene->objects[start
-				+ i].bounds);
-	if (branch_elements > 1)
-		ft_split_bvh(scene, node, start, branch_elements);
-	else
-	{
-		node->num_obj = 1;
-		node->start = start;
-		node->left = -1;
-		node->right = -1;
-	}
-	return (node_id);
+	node = &task->nodes[task->id];
+	if (task->count == 2)
+		return (ft_midpoint_split(task, node));
+	best.surface = FT_INFINITY;
+	best.axis = -1;
+	axis = -1;
+	while (++axis < 3)
+		ft_find_best_split_binned(task->refs, (t_v2i){task->count, axis},
+			node->bounds, &best);
+	if (best.axis < 0)
+		return (ft_midpoint_split(task, node));
+	node->split_axis = best.axis;
+	left = ft_partition_by_val(task->refs, task->count, best.axis,
+			best.split_val);
+	if (left <= 0 || left >= task->count)
+		return (ft_midpoint_split(task, node));
+	return (left);
 }

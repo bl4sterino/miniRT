@@ -211,7 +211,6 @@ typedef struct s_get_emissive_light_context
 	char			bypass_normal;
 	float			emission_dot;
 	float			dist;
-	int				raw_hit;
 	float			emission_surface_coef;
 	float			geom_term;
 	float			weigh;
