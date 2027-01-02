@@ -200,25 +200,14 @@ typedef struct s_object
 	int					bvh_leaf;
 }						t_object;
 
-typedef struct s_bounds2x
-{
-	t_v3f				min_x;
-	t_v3f				max_x;
-	t_v3f				min_y;
-	t_v3f				max_y;
-	t_v3f				min_z;
-	t_v3f				max_z;
-}						t_bounds2x;
-
 typedef struct s_bvh_node
 {
-	t_bounds2x			bounds2x;
-	t_bounds			bounds;
-	int					split_axis;
-	int					left;
-	int					right;
-	int					num_obj;
-	int					start;
+	// Positive indices name internal nodes, negative values encode ~object.
+	float				origin[3];
+	uint16_t			step[3];
+	uint16_t			mask;
+	uint8_t				q[3][2][BVH_WIDTH];
+	int					child[BVH_WIDTH];
 	int					parent;
 }						t_bvh_node;
 
@@ -232,6 +221,10 @@ typedef struct s_bvh_task
 {
 	t_bvh_ref			*refs;
 	t_bvh_node			*nodes;
+	t_bounds			bounds;
+	int					depth;
+	int					used;
+	int					span;
 	t_object			*objects;
 	int					id;
 	int					count;

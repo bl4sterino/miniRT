@@ -65,8 +65,14 @@ t_scene	*ft_finalize(t_builder *b)
 	s->skybox_sphere.radius = 1.0f;
 	if (b->counts[object_type_skybox])
 		ft_load_sky(s, b->sky);
-	s->bvh_node_capacity = s->num_objects * 2;
-	s->bvh_nodes = ft_malloc_id(sizeof(t_bvh_node) * s->bvh_node_capacity,
-			malloc_id_scene);
+	s->bvh_node_capacity = ft_bvh_capacity(s->num_objects);
+	if (s->bvh_node_capacity)
+	{
+		// The scene allocator retains the original pointer for cleanup.
+		s->bvh_nodes = ft_malloc_id(sizeof(t_bvh_node)
+				* s->bvh_node_capacity + 63, malloc_id_scene);
+		s->bvh_nodes = (void *)(((uintptr_t)s->bvh_nodes + 63)
+				& ~(uintptr_t)63);
+	}
 	return (s);
 }

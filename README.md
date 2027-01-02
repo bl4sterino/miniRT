@@ -24,6 +24,8 @@ MiniLibX for Linux requires xorg, x11 and zlib, therefore you will need to insta
 
 	sudo apt-get update && sudo apt-get install xorg libxext-dev zlib1g-dev libbsd-dev
 
+miniRT uses [compressed BVH8](tests/BVH.md) and requires an AVX2-capable CPU.
+
 ### Compilation
 
 Build the project using the provided Makefile:
@@ -32,7 +34,7 @@ Build the project using the provided Makefile:
 *Other commands: ```make clean```, ```make fclean```, ```make re```.*
 
 ### Run
-	./mini-rt scene.rt
+	./miniRT scene.rt
 
 ## Features
 
@@ -49,7 +51,7 @@ Build the project using the provided Makefile:
 * **Multiple Cameras:** The window can be dynamically split into multiple sub-windows with different cameras and settings.
 
 ### ⚡ Performance & Optimization
-* **Bounding Volume Hierarchy (BVH):** Implemented a tree-based spatial partition to reduce ray-object intersection complexity. It uses Axis-Alligned Bounding Boxes to maximize the intersection speed, enabling the rendering of scenes with **tens of thousands** of primitives.
+* **Bounding Volume Hierarchy (BVH)** uses AVX2 to test up to eight compressed bounding boxes per node and visits the nearest intersected child first.
 * **SIMD Vectorization:** Leveraged **SIMD (Single Instruction, Multiple Data)** instructions to process multiple floating-point calculations in parallel, specifically for ray-box intersection and vector math.
 * **Multiple Importance Sampling (MIS):** A robust sampling strategy that combines BRDF sampling and Direct Light sampling to significantly reduce variance (noise) in scenes with both large area lights and small, bright points. Also reducing the number of required light samples.
 * **Ray target caching:** Caches intersection's target when a pixel's corners hit the same primitive. By detecting this coherence, the engine skips expensive BVH traversals for primary rays, boosting throughput in less complex regions of the frame.

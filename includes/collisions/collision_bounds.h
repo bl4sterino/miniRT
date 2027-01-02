@@ -44,30 +44,4 @@ static inline float	ft_bounds_collision(t_ray ray, t_bounds b)
 	return (tn_f(min_max.x > 0.0f, min_max.x, 0.0f));
 }
 
-static inline void	ft_intersect_aabb_x2_fast(t_ray ray, const t_bounds2x *b,
-		float dist[2])
-{
-	t_v3f	t1;
-	t_v3f	t2;
-	t_v3f	tmin;
-	t_v3f	tmax;
-
-	t1.v = (b->min_x.v - ray.origin.x) * ray.inv_dir.x;
-	t2.v = (b->max_x.v - ray.origin.x) * ray.inv_dir.x;
-	tmin = ft_v3f_min(t1, t2);
-	tmax = ft_v3f_max(t1, t2);
-	t1.v = (b->min_y.v - ray.origin.y) * ray.inv_dir.y;
-	t2.v = (b->max_y.v - ray.origin.y) * ray.inv_dir.y;
-	tmin = ft_v3f_max(tmin, ft_v3f_min(t1, t2));
-	tmax = ft_v3f_min(tmax, ft_v3f_max(t1, t2));
-	t1.v = (b->min_z.v - ray.origin.z) * ray.inv_dir.z;
-	t2.v = (b->max_z.v - ray.origin.z) * ray.inv_dir.z;
-	tmin = ft_v3f_max(tmin, ft_v3f_min(t1, t2));
-	tmax = ft_v3f_min(tmax, ft_v3f_max(t1, t2));
-	dist[0] = tn_f(tmin.v[0] <= tmax.v[0] && tmax.v[0] > 0.0f, tmin.v[0],
-			FT_INFINITY);
-	dist[1] = tn_f(tmin.v[1] <= tmax.v[1] && tmax.v[1] > 0.0f, tmin.v[1],
-			FT_INFINITY);
-}
-
 #endif

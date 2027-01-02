@@ -15,9 +15,8 @@ LIBMEM_PREFIX = libobj/libmem
 LIBIO_PREFIX = libobj/libio
 
 CC = cc
-CFLAGS = -g3 -Ofast -Wall -Wextra -Werror
- #DFLAGS = -Ofast -Wall -Wextra -Werror 
-DFLAGS = -g3 -Ofast -Wall -Wextra -Werror 
+CFLAGS = -g3 -Ofast -Wall -Wextra -Werror -mavx2 -ffp-contract=off
+DFLAGS = $(CFLAGS)
 RTFLAGS = -lXext -lX11 -lm -L$(LIBOBJ_PREFIX) -lobj -L$(LIBIO_PREFIX) -lio -L$(LIBMEM_PREFIX) -lmem
 
 LIBFT_DIR = _libft
@@ -29,7 +28,6 @@ NAME = miniRT
 D_NAME = miniRT_debug
 BENCH_NAME = bench_minirt
 SRC_DIR = src/
-OBJ_DIR = obj/
 INCLUDES_DIR =	-Iincludes \
 				-Iincludes/collisions \
 				-Iincludes/uvs \
@@ -41,6 +39,7 @@ INCLUDES_DIR =	-Iincludes \
 				-I$(LIBIO_PREFIX) \
 				-I$(LIBMEM_PREFIX)
 
+OBJ_DIR = obj/
 MAIN = main
 
 FILES = main_utils \
@@ -105,8 +104,8 @@ FILES = main_utils \
 		rendering/collision_cone \
 		rendering/bvh_builder \
 		rendering/bvh_builder_split_utils \
+		rendering/bvh_quantized \
 		rendering/bvh_builder_utils \
-		rendering/bvh_ray_debug \
 		rendering/bvh_ray \
 		rendering/bvh_ray_light \
 		rendering/ray_to_color \
@@ -144,16 +143,19 @@ all: $(NAME)
 
 debug: $(D_NAME)
 
-ifneq (,$(filter bench,$(MAKECMDGOALS)))
-    MAIN = benchmark/main_bvh
-    NAME = $(BENCH_NAME)
-else
-    MAIN = main
-endif
+bench: $(BENCH_NAME)
 
-bench: $(NAME)
+BVH_TEST_OBJ = $(filter-out $(OBJ_DIR)main.o,$(OBJ))
+BENCH_MAIN = $(OBJ_DIR)benchmark/main_bvh.o
 
-ALL_FILES = $(MAIN) $(FILES)
+$(BENCH_NAME): $(LIBFT) $(MLX) $(BENCH_MAIN) $(BVH_TEST_OBJ) $(LIBOBJ_DEST) $(LIBIO_DEST) $(LIBMEM_DEST)
+	$(CC) $(CFLAGS) $(BENCH_MAIN) $(BVH_TEST_OBJ) $(LIBFT) $(MLX) -o $@ $(RTFLAGS)
+
+.PHONY: test-bvh
+test-bvh: $(LIBFT) $(MLX) $(BVH_TEST_OBJ) $(LIBOBJ_DEST) $(LIBIO_DEST) $(LIBMEM_DEST)
+	$(CC) $(CFLAGS) $(INCLUDES_DIR) tests/bvh.c $(BVH_TEST_OBJ) \
+		$(LIBFT) $(MLX) -o $(OBJ_DIR)test-bvh $(RTFLAGS)
+	./$(OBJ_DIR)test-bvh
 
 $(NAME): $(LIBFT) $(MLX) $(OBJ) $(LIBOBJ_DEST) $(LIBIO_DEST) $(LIBMEM_DEST)
 	$(CC) $(CFLAGS) $(OBJ) $(LIBFT) $(MLX) -o $(NAME) $(RTFLAGS)
@@ -165,11 +167,11 @@ $(D_NAME): $(LIBFT_DEBUG) $(MLX) $(D_OBJ) $(LIBOBJ_DEST) $(LIBIO_DEST) $(LIBMEM_
 $(MLX):
 	$(MAKE) -C $(MLX_DIR)
 
-$(OBJ_DIR)%.o: $(SRC_DIR)%.c | obj
+$(OBJ_DIR)%.o: $(SRC_DIR)%.c Makefile | obj
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(DEPFLAGS) $(INCLUDES_DIR) -c $< -o $@
 
-$(OBJ_DIR)%_DEBUG.o: $(SRC_DIR)%.c | obj
+$(OBJ_DIR)%_DEBUG.o: $(SRC_DIR)%.c Makefile | obj
 	mkdir -p $(dir $@)
 	$(CC) $(DFLAGS) $(DEPFLAGS) $(INCLUDES_DIR) -c $< -o $@
 
@@ -191,7 +193,7 @@ obj:
 	mkdir -p $@
 
 clean: libobj_clean libio_clean libmem_clean
-	rm -f $(OBJ) $(D_OBJ) $(DEP) $(D_DEP)
+	rm -f $(OBJ_DIR)test-bvh $(BENCH_MAIN) $(BENCH_MAIN:.o=.d) $(OBJ) $(D_OBJ) $(DEP) $(D_DEP)
 	$(MAKE) -C $(LIBFT_DIR) clean
 	$(MAKE) -C $(MLX_DIR) clean
 
@@ -204,4 +206,4 @@ re:
 	$(MAKE) fclean
 	$(MAKE) all
 
--include $(DEP) $(D_DEP)
+-include $(DEP) $(D_DEP) $(BENCH_MAIN:.o=.d)

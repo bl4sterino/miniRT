@@ -30,15 +30,14 @@ static void	ft_find_best_split_binned(t_bvh_ref *objs, t_v2i count_axis,
 	ft_compare_merged_bins(&c, best, count_axis.y);
 }
 
-static int	ft_midpoint_split(t_bvh_task *task, t_bvh_node *node)
+static int	ft_midpoint_split(t_bvh_task *task)
 {
 	float	mid;
 	int		axis;
 	int		left;
 
-	axis = ft_get_longest_bounds_axis(node->bounds);
-	node->split_axis = axis;
-	mid = (node->bounds.min.v[axis] + node->bounds.max.v[axis]) * 0.5f;
+	axis = ft_get_longest_bounds_axis(task->bounds);
+	mid = (task->bounds.min.v[axis] + task->bounds.max.v[axis]) * 0.5f;
 	left = ft_partition_by_val(task->refs, task->count, axis, mid);
 	if (left <= 0 || left >= task->count)
 		return (task->count / 2);
@@ -48,25 +47,24 @@ static int	ft_midpoint_split(t_bvh_task *task, t_bvh_node *node)
 int	ft_bvh_split(t_bvh_task *task)
 {
 	t_bvh_best_context	best;
-	t_bvh_node			*node;
 	int					axis;
 	int					left;
 
-	node = &task->nodes[task->id];
+	if (task->depth >= BVH_MAX_DEPTH / 2)
+		return (task->count / 2);
 	if (task->count == 2)
-		return (ft_midpoint_split(task, node));
+		return (ft_midpoint_split(task));
 	best.surface = FT_INFINITY;
 	best.axis = -1;
 	axis = -1;
 	while (++axis < 3)
 		ft_find_best_split_binned(task->refs, (t_v2i){task->count, axis},
-			node->bounds, &best);
+			task->bounds, &best);
 	if (best.axis < 0)
-		return (ft_midpoint_split(task, node));
-	node->split_axis = best.axis;
+		return (ft_midpoint_split(task));
 	left = ft_partition_by_val(task->refs, task->count, best.axis,
 			best.split_val);
 	if (left <= 0 || left >= task->count)
-		return (ft_midpoint_split(task, node));
+		return (ft_midpoint_split(task));
 	return (left);
 }

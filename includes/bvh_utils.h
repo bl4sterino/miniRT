@@ -52,15 +52,22 @@ static inline float	ft_get_bounds_surface(t_bounds bounds)
 	return (2.0f * (size.x * size.y + size.x * size.z + size.y * size.z));
 }
 
-static inline void	ft_pack_children(t_bvh_node *node, t_bounds a,
-		t_bounds b)
+static inline int	ft_bvh_capacity(int count)
 {
-	node->bounds2x.min_x = v3f(a.min.x, b.min.x, 0);
-	node->bounds2x.max_x = v3f(a.max.x, b.max.x, 0);
-	node->bounds2x.min_y = v3f(a.min.y, b.min.y, 0);
-	node->bounds2x.max_y = v3f(a.max.y, b.max.y, 0);
-	node->bounds2x.min_z = v3f(a.min.z, b.min.z, 0);
-	node->bounds2x.max_z = v3f(a.max.z, b.max.z, 0);
+	if (count <= 1)
+		return (count);
+	// Three levels: each early leaf covers at most four slots.
+	// Each full-depth subtree saves at least 1/7 node.
+	return ((4L * count - 1) / 7);
 }
 
+void	ft_quantize_node(t_bvh_node *node, const t_bounds *lanes);
+
+static inline float	ft_bvh_step(uint16_t step)
+{
+	union { uint32_t bits; float value; } scale;
+
+	scale.bits = (uint32_t)step << 16;
+	return (scale.value);
+}
 #endif

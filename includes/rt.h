@@ -13,7 +13,9 @@
 #ifndef RT_H
 # define RT_H
 
-# define BVH_MAX_OBJ_PER_LEAF 1
+// After 16 wide levels, balanced splits finish any int-sized range in 16 more.
+# define BVH_MAX_DEPTH 32
+enum { BVH_WIDTH = 8 };
 # define BIN_COUNT 16
 # define TASK_TILE_SIZE 16
 # define TASK_LINE_SIZE 128

@@ -138,40 +138,20 @@ typedef struct s_ray_result
 	t_v3f			normal;
 }					t_ray_result;
 
-typedef struct s_aabb_x2
+typedef struct s_bvh_entry
 {
-	t_v3f			r_org[3];
-	t_v3f			r_inv[3];
-	t_v3f			t1;
-	t_v3f			t2;
-	t_v3f			tmin;
-	t_v3f			tmax;
-}					t_aabb_x2;
+	int				id;
+	float			dist;
+}					t_bvh_entry;
 
 typedef struct s_bvh_context
 {
-	int				stack[64];
+	t_bvh_entry		stack[(BVH_WIDTH - 1) * BVH_MAX_DEPTH + 1];
 	int				stack_ptr;
-	double			t;
-	double			best_dist;
+	float			best_dist;
 	int				best_index;
-	int				node_idx;
-	t_bvh_node		*node;
-	int				l_idx;
-	int				r_idx;
-	float			dist[2];
+	int				visited;
 }					t_bvh_context;
-
-typedef struct s_bvh_context_debug
-{
-	int				stack[64];
-	int				stack_ptr;
-	int				nodes_traversed;
-	double			t;
-	double			best_dist;
-	int				best_index;
-	t_bvh_node		*current;
-}					t_bvh_context_debug;
 
 typedef struct s_out_buffer
 {

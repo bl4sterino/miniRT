@@ -11,42 +11,68 @@
 /* ************************************************************************** */
 
 #include "rt.h"
+#include "bvh_quantized.h"
 
-static inline int	ft_push_next_node_to_stack(t_bvh_context *c)
+// Sort only this node's hits, farthest first so the nearest pops first.
+static inline void	ft_push_children(t_bvh_context *c, const t_bvh_node *node,
+		int mask, t_bvh_vec dist)
 {
-	if (c->dist[0] < c->best_dist && c->dist[1] < c->best_dist)
+	int		base;
+	int		i;
+	int		lane;
+
+	base = c->stack_ptr;
+	while (mask)
 	{
-		if (c->dist[0] < c->dist[1])
+		lane = __builtin_ctz(mask);
+		mask &= mask - 1;
+		i = c->stack_ptr++;
+		while (i > base && c->stack[i - 1].dist < dist[lane])
 		{
-			c->stack[c->stack_ptr++] = c->r_idx;
-			c->node_idx = c->l_idx;
+			c->stack[i] = c->stack[i - 1];
+			i--;
 		}
-		else
-		{
-			c->stack[c->stack_ptr++] = c->l_idx;
-			c->node_idx = c->r_idx;
-		}
+		c->stack[i] = (t_bvh_entry){node->child[lane], dist[lane]};
 	}
-	else if (c->dist[0] < c->best_dist)
-		c->node_idx = c->l_idx;
-	else if (c->dist[1] < c->best_dist)
-		c->node_idx = c->r_idx;
-	else
-	{
-		if (c->stack_ptr == 0)
-			return (1);
-		c->node_idx = c->stack[--c->stack_ptr];
-	}
-	return (0);
 }
 
-static void	ft_shoot_ray_obj_init(t_bvh_context *c, float max_dist,
-		int root)
+static inline void	ft_traverse(t_bvh_context *c, t_ray ray, t_scene *scene,
+		float limit)
 {
-	c->best_dist = max_dist;
+	t_bvh_node	*node;
+	t_bvh_vec	dist;
+	int			id;
+	int			mask;
+
+	c->best_dist = limit;
 	c->best_index = -1;
+	c->visited = 0;
+	id = scene->bvh_root;
+	if (id < 0)
+		return ;
 	c->stack_ptr = 0;
-	c->node_idx = root;
+	while (1)
+	{
+		c->visited++;
+		if (id < 0)
+			ft_check_objects_collisions(ray, ~id, c, &scene->objects[~id]);
+		else
+		{
+			node = &scene->bvh_nodes[id];
+			mask = ft_intersect_quantized(ray, node, c->best_dist, &dist);
+			if (mask && !(mask & (mask - 1)))
+			{
+				id = node->child[__builtin_ctz(mask)];
+				continue ;
+			}
+			ft_push_children(c, node, mask, dist);
+		}
+		while (c->stack_ptr && c->stack[c->stack_ptr - 1].dist >= c->best_dist)
+			c->stack_ptr--;
+		if (!c->stack_ptr)
+			return ;
+		id = c->stack[--c->stack_ptr].id;
+	}
 }
 
 float	ft_shoot_ray_against_objects(t_ray ray, float max_dist, t_scene *scene,
@@ -54,28 +80,20 @@ float	ft_shoot_ray_against_objects(t_ray ray, float max_dist, t_scene *scene,
 {
 	t_bvh_context	c;
 
-	ft_shoot_ray_obj_init(&c, max_dist, scene->bvh_root);
-	while (1 && scene->bvh_root >= 0)
-	{
-		c.node = &scene->bvh_nodes[c.node_idx];
-		if (c.node->left == -1)
-		{
-			ft_check_objects_collisions(ray, c.node->start, &c,
-				&scene->objects[c.node->start]);
-			if (c.stack_ptr == 0)
-				break ;
-			c.node_idx = c.stack[--c.stack_ptr];
-			continue ;
-		}
-		c.l_idx = c.node->left;
-		c.r_idx = c.node->right;
-		ft_intersect_aabb_x2_fast(ray, &c.node->bounds2x, c.dist);
-		if (ft_push_next_node_to_stack(&c))
-			break ;
-	}
+	ft_traverse(&c, ray, scene, max_dist);
 	if (c.best_dist < max_dist)
 		*hit = c.best_index;
 	return (c.best_dist);
+}
+
+t_v3f	ft_shoot_ray_bvh_debug(t_ray ray, t_scene *scene)
+{
+	t_bvh_context	c;
+	float			shade;
+
+	ft_traverse(&c, ray, scene, FT_INFINITY);
+	shade = fminf(c.visited / 128.0f, 1.0f);
+	return (v3f(shade, shade, shade));
 }
 
 float	ft_shoot_ray_against_planes(t_ray ray, float max_dist, t_scene *scene,

@@ -17,75 +17,162 @@
 
 static void	*ft_build_branch(void *arg);
 
-static void	ft_build_children(t_bvh_task left, t_bvh_task right)
+static t_bounds	ft_range_bounds(t_bvh_task *task)
 {
-	pthread_t	thread;
-	int			workers;
+	t_bounds	b;
+	int			i;
 
-	workers = left.workers;
-	if (workers > 1 && left.count >= BVH_THREAD_THRESHOLD
-		&& right.count >= BVH_THREAD_THRESHOLD)
-	{
-		left.workers = ft_clampi((long)workers * left.count
-				/ (left.count + right.count), 1, workers - 1);
-		right.workers = workers - left.workers;
-		if (pthread_create(&thread, NULL, ft_build_branch, &right) == 0)
-		{
-			ft_build_branch(&left);
-			pthread_join(thread, NULL);
-			return ;
-		}
-	}
-	ft_build_branch(&left);
-	ft_build_branch(&right);
+	b = task->refs[0].bounds;
+	i = 0;
+	while (++i < task->count)
+		b = ft_combine_bounds(b, task->refs[i].bounds);
+	return (b);
 }
 
-// A subtree with n single-object leaves occupies exactly 2*n - 1 nodes.
-// Assign disjoint preorder ranges before either child starts writing.
-static void	ft_split_branch(t_bvh_task *task, t_bvh_node *node)
+// Split the first range in place, leaving a singleton as one lane.
+static void	*ft_split_pair(void *arg)
 {
-	t_bvh_task	left;
-	t_bvh_task	right;
+	t_bvh_task	*pair;
+	int			left;
 
-	left = *task;
-	right = *task;
-	left.count = ft_bvh_split(task);
-	right.count -= left.count;
-	right.refs += left.count;
-	left.id = task->id + 1;
-	right.id = task->id + 2 * left.count;
-	node->left = left.id;
-	node->right = right.id;
-	task->nodes[left.id].parent = task->id;
-	task->nodes[right.id].parent = task->id;
-	ft_build_children(left, right);
-	ft_pack_children(node, task->nodes[left.id].bounds,
-		task->nodes[right.id].bounds);
+	pair = arg;
+	if (pair->count == 1)
+		return (NULL);
+	pair->bounds = ft_range_bounds(pair);
+	left = ft_bvh_split(pair);
+	pair[1] = pair[0];
+	pair[0].count = left;
+	pair[1].count -= left;
+	pair[1].refs += left;
+	return (NULL);
+}
+
+// Collapse two binary SAH levels. The second level can run concurrently
+// because the first split already determines each half's lane count.
+static int	ft_split_four(t_bvh_task *task, t_bvh_task *child)
+{
+	pthread_t	thread;
+	int			right;
+	int			n;
+
+	child[0] = *task;
+	if (task->count == 1)
+		return (1);
+	ft_split_pair(child);
+	task->bounds = child[0].bounds;
+	right = 1 + (child[0].count > 1);
+	n = right + 1 + (child[1].count > 1);
+	child[right] = child[1];
+	if (task->workers > 1 && child[0].count >= BVH_THREAD_THRESHOLD
+		&& child[right].count >= BVH_THREAD_THRESHOLD
+		&& !pthread_create(&thread, NULL, ft_split_pair, child + right))
+	{
+		ft_split_pair(child);
+		pthread_join(thread, NULL);
+	}
+	else
+	{
+		ft_split_pair(child);
+		ft_split_pair(child + right);
+	}
+	return (n);
+}
+
+// Expand each non-singleton once more, backwards to avoid overwriting
+// the four source ranges while making room for the eight outputs.
+static int	ft_split_eight(t_bvh_task *child, int n)
+{
+	int	i;
+	int	end;
+	int	total;
+
+	total = n;
+	i = -1;
+	while (++i < n)
+		total += (child[i].count > 1);
+	end = total;
+	while (n--)
+	{
+		end -= 1 + (child[n].count > 1);
+		child[end] = child[n];
+		ft_split_pair(child + end);
+	}
+	return (total);
+}
+
+// Reserve a disjoint range only for concurrent builds. Serial siblings
+// follow the actual nodes used by their predecessors.
+static void	ft_build_children(t_bvh_task *task, t_bvh_task *child, int n)
+{
+	pthread_t	threads[BVH_WIDTH];
+	int			running;
+	int			next;
+	int			i;
+	int			workers;
+
+	running = 0;
+	next = task->id + 1;
+	workers = task->workers;
+	i = -1;
+	while (++i < n)
+	{
+		if (child[i].count == 1)
+			continue ;
+		child[i].id = next;
+		child[i].depth++;
+		task->nodes[next].parent = task->id;
+		task->nodes[task->id].child[i] = next;
+		child[i].workers = workers;
+		if (workers > 1 && child[i].count >= BVH_THREAD_THRESHOLD && i + 1 < n)
+		{
+			child[i].workers = ft_clampi((long)task->workers * child[i].count
+					/ task->count, 1, workers - 1);
+			if (!pthread_create(&threads[running], NULL, ft_build_branch, &child[i]))
+			{
+				running++;
+				workers -= child[i].workers;
+				next += ft_bvh_capacity(child[i].count);
+				continue ;
+			}
+		}
+		ft_build_branch(&child[i]);
+		next += child[i].span;
+	}
+	task->span = next - task->id;
+	while (running)
+		pthread_join(threads[--running], NULL);
 }
 
 static void	*ft_build_branch(void *arg)
 {
 	t_bvh_task	*task;
+	t_bvh_task	child[BVH_WIDTH];
+	t_bounds	lanes[BVH_WIDTH];
 	t_bvh_node	*node;
+	int			n;
 	int			i;
 
 	task = arg;
 	node = &task->nodes[task->id];
-	node->bounds = task->refs[0].bounds;
-	if (task->count == 1)
+	n = ft_split_four(task, child);
+	n = ft_split_eight(child, n);
+	node->mask = (1 << n) - 1;
+	ft_build_children(task, child, n);
+	task->used = 1;
+	i = -1;
+	while (++i < n)
 	{
-		node->num_obj = 1;
-		node->start = task->refs[0].index;
-		task->objects[node->start].bvh_leaf = task->id;
-		node->left = -1;
-		node->right = -1;
-		return (NULL);
+		if (child[i].count == 1)
+		{
+			node->child[i] = ~child[i].refs->index;
+			task->objects[child[i].refs->index].bvh_leaf = task->id;
+			child[i].bounds = child[i].refs->bounds;
+		}
+		else
+			task->used += child[i].used;
+		lanes[i] = child[i].bounds;
 	}
-	node->num_obj = 0;
-	i = 0;
-	while (++i < task->count)
-		node->bounds = ft_combine_bounds(node->bounds, task->refs[i].bounds);
-	ft_split_branch(task, node);
+	ft_quantize_node(node, lanes);
 	return (NULL);
 }
 
@@ -97,11 +184,11 @@ int	ft_update_bvh(t_scene *scene, int start, int branch_elements)
 	scene->bvh_node_count = 0;
 	if (branch_elements <= 0)
 		return (-1);
+	task = (t_bvh_task){0};
 	task.refs = ft_malloc(sizeof(t_bvh_ref) * branch_elements);
 	task.nodes = scene->bvh_nodes;
 	task.objects = scene->objects;
 	task.nodes[0].parent = -1;
-	task.id = 0;
 	task.count = branch_elements;
 	task.workers = sysconf(_SC_NPROCESSORS_ONLN);
 	i = -1;
@@ -112,25 +199,6 @@ int	ft_update_bvh(t_scene *scene, int start, int branch_elements)
 	}
 	ft_build_branch(&task);
 	ft_free(task.refs);
-	scene->bvh_node_count = 2 * branch_elements - 1;
+	scene->bvh_node_count = task.used;
 	return (0);
-}
-
-// Both traversal paths need fresh bounds, including when a subtree shrinks.
-void	ft_refit_bvh(t_scene *scene, int index)
-{
-	t_bvh_node	*node;
-	t_bounds	left;
-	t_bounds	right;
-
-	node = &scene->bvh_nodes[scene->objects[index].bvh_leaf];
-	node->bounds = scene->objects[index].bounds;
-	while (node->parent != -1)
-	{
-		node = &scene->bvh_nodes[node->parent];
-		left = scene->bvh_nodes[node->left].bounds;
-		right = scene->bvh_nodes[node->right].bounds;
-		ft_pack_children(node, left, right);
-		node->bounds = ft_combine_bounds(left, right);
-	}
 }
